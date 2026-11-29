@@ -7,6 +7,7 @@
   "authors": ["Hiveko"],
   "contributors": ["kerudion (Chunks Fade In, the original fog override)"],
   "license": "GPL-3.0-only",
+  "icon": "assets/sky-fade/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": ["io.github.hiveko.skyfade.SkyFade"],
