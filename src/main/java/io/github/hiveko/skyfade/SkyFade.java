@@ -27,6 +27,11 @@ import org.slf4j.LoggerFactory;
  * below the horizon in the fog colour, which hides sun, moon and stars there, and a haze ring around
  * the horizon whose colour, strength and height per biome come from resource packs. Those stay on
  * with Voxy and are off with a shader pack.
+ *
+ * <p>With Atmospherics switched on ({@link #atmospherics()}) Sky Fade works like its older versions: it
+ * only fades the terrain into the sky, and only while Voxy is off. The horizon cover goes with the fade
+ * (it is what the edge fades into below the horizon), the haze ring is left to Atmospherics, which draws
+ * its own, and so is Voxy's distant terrain.
  */
 public class SkyFade implements ClientModInitializer {
     public static final String MOD_ID = "sky-fade";
@@ -41,6 +46,11 @@ public class SkyFade implements ClientModInitializer {
     private static Object irisApi;
     private static Method irisPackInUse;
 
+    private static boolean atmosphericsChecked;
+    private static Method atmosphericsConfig;
+    private static java.lang.reflect.Field atmosphericsMaster;
+    private static boolean atmospherics;
+
     private static boolean voxyChecked;
     private static Object voxyConfig;
     private static Method voxyRendering;
@@ -52,6 +62,10 @@ public class SkyFade implements ClientModInitializer {
                     SodiumCheck.installed());
         } else {
             LOGGER.warn("Sky Fade's terrain fade is off: made for Sodium {}, found {}", SodiumCheck.expected(), SodiumCheck.installed());
+        }
+        if (FabricLoader.getInstance().isModLoaded("atmospherics")) {
+            LOGGER.info("Atmospherics found: while it is on, Sky Fade only fades the terrain into the sky (with the "
+                    + "horizon cover) while Voxy is off, and leaves the haze ring and Voxy to Atmospherics");
         }
         // Distant Horizons (jars with the haze ring): its fog colour follows the ring. The class is only
         // touched when Distant Horizons is installed, because it extends one of its classes.
@@ -88,6 +102,17 @@ public class SkyFade implements ClientModInitializer {
         return active;
     }
 
+    /**
+     * True while Atmospherics is installed and switched on (its master switch). It draws its own haze ring
+     * and sky and takes care of Voxy's distant terrain, so Sky Fade then keeps to the terrain fade and the
+     * horizon cover, and only while Voxy is off. Read from Atmospherics' settings object through its public
+     * {@code getConfig()}; if that cannot be read, an installed Atmospherics counts as on.
+     */
+    public static boolean atmospherics() {
+        refresh();
+        return atmospherics;
+    }
+
     /** True while an Iris shader pack is in use: Sodium's terrain shader is not the one drawing then. */
     public static boolean shaderPack() {
         refresh();
@@ -113,6 +138,7 @@ public class SkyFade implements ClientModInitializer {
             checkedAt = now;
             shaderPack = shaderPackInUse();
             active = !shaderPack && !voxyRendering();
+            atmospherics = atmosphericsOn();
             keepSodiumFogOcclusionOff();
         }
     }
@@ -178,6 +204,26 @@ public class SkyFade implements ClientModInitializer {
             return (Boolean) irisPackInUse.invoke(irisApi);
         } catch (ReflectiveOperationException | RuntimeException e) {
             return false;
+        }
+    }
+
+    private static boolean atmosphericsOn() {
+        if (!FabricLoader.getInstance().isModLoaded("atmospherics")) return false;
+        if (!atmosphericsChecked) {
+            atmosphericsChecked = true;
+            try {
+                atmosphericsConfig = Class.forName("com.beash.atmospherics.AtmosphericsClient").getMethod("getConfig");
+                atmosphericsMaster = atmosphericsConfig.getReturnType().getField("masterEnabled");
+            } catch (ReflectiveOperationException | LinkageError e) {
+                LOGGER.warn("Could not read Atmospherics' on/off switch; Sky Fade treats it as always on ({})", e.toString());
+            }
+        }
+        if (atmosphericsConfig == null || atmosphericsMaster == null) return true;
+        try {
+            Object config = atmosphericsConfig.invoke(null);
+            return config == null || atmosphericsMaster.getBoolean(config);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return true;
         }
     }
 

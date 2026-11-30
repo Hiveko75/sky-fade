@@ -51,10 +51,15 @@ public class SkyFadeScreen extends Screen {
                 SkyFadeConfig.setHorizonCover(!SkyFadeConfig.horizonCover());
                 b.setMessage(coverLabel());
             }).bounds(x, by, half, 20).build());
-            addRenderableWidget(Button.builder(ringLabel(), b -> {
+            Button ringButton = addRenderableWidget(Button.builder(ringLabel(), b -> {
                 SkyFadeConfig.setHazeRing(!SkyFadeConfig.hazeRing());
                 b.setMessage(ringLabel());
             }).bounds(x + half + 6, by, half, 20).build());
+            if (ATMOSPHERICS) {
+                ringButton.active = false;
+                ringButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                        "Atmospherics draws its own haze ring. Sky Fade's ring is used when Atmospherics is switched off.")));
+            }
             addRenderableWidget(Button.builder(blendLabel(), b -> {
                 SkyFadeConfig.setThickFogBlend(!SkyFadeConfig.thickFogBlend());
                 b.setMessage(blendLabel());
@@ -75,10 +80,15 @@ public class SkyFadeScreen extends Screen {
             b.setMessage(occlusionLabel());
         }).bounds(x, oy, ow, 20).build());
         if (extras) {
-            addRenderableWidget(Button.builder(voxyLabel(), b -> {
+            Button voxyButton = addRenderableWidget(Button.builder(voxyLabel(), b -> {
                 SkyFadeConfig.setVoxyKeepTerrain(!SkyFadeConfig.voxyKeepTerrain());
                 b.setMessage(voxyLabel());
             }).bounds(x + ow + 6, oy, ow, 20).build());
+            if (ATMOSPHERICS) {
+                voxyButton.active = false;
+                voxyButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                        "With Atmospherics installed, Voxy's distant terrain is left to Atmospherics.")));
+            }
         }
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds((this.width - 200) / 2, this.height - 36, 200, 20).build());
@@ -102,8 +112,12 @@ public class SkyFadeScreen extends Screen {
         return Component.literal("Horizon cover: " + (SkyFadeConfig.horizonCover() ? "On" : "Off"));
     }
 
+    /** Atmospherics draws its own haze ring and handles Voxy; those settings do nothing then. */
+    private static final boolean ATMOSPHERICS = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("atmospherics");
+
     /** The haze band around the horizon, from resource packs. */
     private static Component ringLabel() {
+        if (ATMOSPHERICS) return Component.literal("Haze ring: Atmospherics");
         return Component.literal("Haze ring: " + (SkyFadeConfig.hazeRing() ? "On" : "Off"));
     }
 
@@ -125,6 +139,7 @@ public class SkyFadeScreen extends Screen {
 
     /** Voxy keeps drawing its distant terrain when the fog ends inside the render distance. */
     private static Component voxyLabel() {
+        if (ATMOSPHERICS) return Component.literal("Voxy terrain in close fog: Atmospherics");
         return Component.literal("Voxy terrain in close fog: " + (SkyFadeConfig.voxyKeepTerrain() ? "Shown" : "Voxy decides"));
     }
 

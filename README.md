@@ -21,6 +21,12 @@ The 26.3 jar also draws two things into the sky itself, right after the game's s
 Both are part of the sky the terrain fades into. They stay on with Voxy, are off while an Iris shader
 pack is in use (the shader pack draws its own sky), and do not need a matching Sodium version.
 
+**With Atmospherics.** While Atmospherics is installed and switched on, Sky Fade works like its older
+versions: it only fades the terrain into the sky, and only while Voxy is off. The horizon cover goes with
+the fade (below the horizon it is what the edge fades into); the haze ring is left to Atmospherics, which
+draws its own, and so is Voxy's distant terrain. When Atmospherics' master switch is off, Sky Fade draws
+everything again.
+
 **Horizon cover.** The sky from 1° below the horizon downwards is covered in the fog colour, with a
 soft edge that is solid from 8° below. Sun, moon and stars no longer show below the horizon. Under
 water the cover rises (solid up to 20° above the horizon, gone at 40°) and below the bottom of the

@@ -113,8 +113,11 @@ public final class SkyExtras {
     /** Draws the horizon cover and the haze ring into the sky pass. {@code sunAngle} in radians, 0 at noon. */
     public static void draw(RenderPass pass, float sunAngle) {
         if (failed || SkyFade.shaderPack()) return;
-        boolean cover = SkyFadeConfig.horizonCover();
-        boolean ring = SkyFadeConfig.hazeRing();
+        // With Atmospherics on: no ring (it draws its own), and the cover only together with the terrain
+        // fade, which runs while Voxy is off (the cover is what the edge fades into below the horizon).
+        boolean atmospherics = SkyFade.atmospherics();
+        boolean cover = SkyFadeConfig.horizonCover() && (!atmospherics || SkyFade.active());
+        boolean ring = SkyFadeConfig.hazeRing() && !atmospherics;
         if (!cover && !ring) return;
         try {
             long now = System.nanoTime();
