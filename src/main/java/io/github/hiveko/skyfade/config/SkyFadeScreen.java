@@ -62,6 +62,12 @@ public class SkyFadeScreen extends Screen {
         }
         boolean extras = io.github.hiveko.skyfade.SkyFade.skyExtras();
         int oy = extras ? this.height - 112 : this.height - 64;
+        if (extras && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("distanthorizons")) {
+            addRenderableWidget(Button.builder(dhLabel(), b -> {
+                SkyFadeConfig.setDhBiomeFog(!SkyFadeConfig.dhBiomeFog());
+                b.setMessage(dhLabel());
+            }).bounds(x, oy - 24, w, 20).build());
+        }
         int ow = extras ? (w - 6) / 2 : w;
         addRenderableWidget(Button.builder(occlusionLabel(), b -> {
             SkyFadeConfig.setSodiumFogOcclusionOff(!SkyFadeConfig.sodiumFogOcclusionOff());
@@ -104,6 +110,11 @@ public class SkyFadeScreen extends Screen {
     private static Component blendLabel() {
         return Component.literal("Thick fog fades into the sky: " + (SkyFadeConfig.thickFogBlend() ? "On" : "Off")
                 + (SkyFadeConfig.thickFogBlend() && !SkyFadeConfig.horizonCover() ? " (needs Horizon cover)" : ""));
+    }
+
+    /** Shown only with Distant Horizons: biome fog on the real terrain and on its distant terrain. */
+    private static Component dhLabel() {
+        return Component.literal("Biome fog with Distant Horizons: " + (SkyFadeConfig.dhBiomeFog() ? "On" : "Off"));
     }
 
     /** Sodium's Use Fog Occlusion is kept off while this is on. */

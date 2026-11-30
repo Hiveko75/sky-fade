@@ -24,7 +24,8 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        if (mixinClassName.endsWith(".SkyRendererMixin") || mixinClassName.endsWith(".FogRendererMixin")) return true;
+        if (mixinClassName.endsWith(".SkyRendererMixin") || mixinClassName.endsWith(".FogRendererMixin")
+                || mixinClassName.endsWith(".AtmosphericFogMixin")) return true;
         // The Voxy hook: Atmospherics changes the same spot in Voxy, so with Atmospherics it is left to that mod.
         if (mixinClassName.endsWith(".VoxyFogCutoffMixin")) {
             return !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("atmospherics");

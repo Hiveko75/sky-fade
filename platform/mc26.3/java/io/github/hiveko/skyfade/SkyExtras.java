@@ -80,6 +80,7 @@ public final class SkyExtras {
     /** Called with the fog the game set up for this frame. */
     public static void fog(Camera camera, ClientLevel level, FogData fog) {
         if (camera == null || level == null || fog == null || fog.color == null) return;
+        restoreBiomeFog(fog);
         fogR = fog.color.x();
         fogG = fog.color.y();
         fogB = fog.color.z();
@@ -152,6 +153,45 @@ public final class SkyExtras {
             failed = true;
             SkyFade.LOGGER.error("Sky Fade could not draw the horizon cover and haze ring; both are off until the game restarts", e);
         }
+    }
+
+    /** Fog distances above this are another mod's "no fog" (Distant Horizons uses about 4e14). */
+    private static final float NO_FOG = 1.0e10f;
+    private static boolean biomeFogNoted;
+    private static float biomeFogStart, biomeFogEnd;
+    private static float dhFogStart, dhFogEnd;
+    private static long dhFogAt;
+
+    /** The normal fog distances for the open air, as the game worked them out this frame. */
+    public static void biomeFog(float start, float end) {
+        biomeFogStart = start;
+        biomeFogEnd = end;
+        biomeFogNoted = true;
+    }
+
+    /**
+     * Distant Horizons removes all of the game's fog while it renders. With "biome fog with Distant
+     * Horizons" on, the normal fog is put back on the real terrain here (the render distance fog stays
+     * removed) and the same distances are kept for Distant Horizons' own fog ({@link #dhBiomeFog()}),
+     * so the fog runs on from the real terrain into the distant terrain.
+     */
+    private static void restoreBiomeFog(FogData fog) {
+        boolean noted = biomeFogNoted;
+        biomeFogNoted = false;
+        if (!noted || !SkyFadeConfig.dhBiomeFog()) return;
+        if (fog.environmentalStart < NO_FOG || biomeFogStart >= NO_FOG || biomeFogEnd >= NO_FOG) return;
+        if (!(biomeFogEnd > biomeFogStart)) return;
+        fog.environmentalStart = biomeFogStart;
+        fog.environmentalEnd = biomeFogEnd;
+        dhFogStart = biomeFogStart;
+        dhFogEnd = biomeFogEnd;
+        dhFogAt = System.nanoTime();
+    }
+
+    /** Start and end (blocks) of the biome fog to give to Distant Horizons, or null when there is none right now. */
+    public static float[] dhBiomeFog() {
+        if (dhFogAt == 0 || System.nanoTime() - dhFogAt > 1_000_000_000L) return null;
+        return new float[] {dhFogStart, dhFogEnd};
     }
 
     private static long ringDrawnAt;
