@@ -50,6 +50,8 @@ by itself.
   solid part wider and the edges steeper.
 - `day_color`, `night_color`: `"#RRGGBB"`. Left out, the ring follows the game's fog colour, a little
   lighter.
+- `rain_color`: the colour the ring turns towards while it rains. Left out, rain changes nothing.
+  Rain also holds the violet and twilight colours back.
 - `night_strength`, `night_bottom`, `night_middle`, `night_top`: the same for the night; left out, the
   day value is used. Day and night blend with the height of the sun.
 - Anything a biome leaves out comes from `"default"`. A biome that is not listed gets the defaults
@@ -58,6 +60,15 @@ by itself.
   entry replaces the lower pack's entry for that biome as a whole.
 - When the camera enters another biome, colour, strength and height glide to the new values over a
   few seconds.
+- Optional, next to `"default"` and `"biomes"`, for all biomes (times are ticks of the day, 0 to
+  24000: 0 sunrise, 6000 noon, 12000 sunset, 18000 midnight; a window may run past 24000):
+  - `"night": [11700, 23100]`: when the night values are used; they fade in and out at the ends of
+    the window. Without it, day and night follow the height of the sun.
+  - `"violet": { "color": "#D55246", "sunset": [12000, 13300], "sunrise": [23000, 24000] }`: during
+    these windows the whole ring turns towards this colour.
+  - `"twilight": { "color": "#FF9B00", "sunset": [11800, 13300], "sunrise": [22800, 300] }`: during
+    these windows the ring turns towards this colour on the side of the sun, fading out to both
+    sides.
 - The file is read again after a resource reload (F3+T or changing packs).
 
 ## Settings

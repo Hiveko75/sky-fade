@@ -26,6 +26,16 @@ public final class HazeState {
      * @param seconds  time since the last call
      */
     public void ring(HazeSettings.Look look, float day, float fogR, float fogG, float fogB, float seconds) {
+        ring(look, day, fogR, fogG, fogB, seconds, -1, 0f, 0f);
+    }
+
+    /**
+     * As above, and the whole ring turned towards {@code violetColor} (-1 for none) by {@code violet}
+     * (0 to 1; it is fully that colour from about three quarters on). {@code rain} (0 to 1) turns the ring
+     * towards the look's rain colour and holds the violet back.
+     */
+    public void ring(HazeSettings.Look look, float day, float fogR, float fogG, float fogB, float seconds,
+                     int violetColor, float violet, float rain) {
         float wantStrength = 0f;
         if (look != null) wantStrength = mix(look.nightStrength, look.strength, day);
         float k = ringSet ? step(seconds, RING_SECONDS) : 1f;
@@ -39,9 +49,22 @@ public final class HazeState {
             float nb = look.nightColor < 0 ? db : (look.nightColor & 255) / 255f;
             // A ring that is not visible yet takes the new look at once and only fades in.
             float kLook = strength <= 0.002f ? 1f : k;
-            r += (mix(nr, dr, day) - r) * kLook;
-            g += (mix(ng, dg, day) - g) * kLook;
-            b += (mix(nb, db, day) - b) * kLook;
+            float wr = mix(nr, dr, day), wg = mix(ng, dg, day), wb = mix(nb, db, day);
+            rain = clamp(rain, 0f, 1f);
+            if (look.rainColor >= 0 && rain > 0f) {
+                wr += (((look.rainColor >> 16) & 255) / 255f - wr) * rain;
+                wg += (((look.rainColor >> 8) & 255) / 255f - wg) * rain;
+                wb += ((look.rainColor & 255) / 255f - wb) * rain;
+            }
+            if (violetColor >= 0 && violet > 0f) {
+                float v = clamp(violet * (1f - rain) * 1.35f, 0f, 1f);
+                wr += (((violetColor >> 16) & 255) / 255f - wr) * v;
+                wg += (((violetColor >> 8) & 255) / 255f - wg) * v;
+                wb += ((violetColor & 255) / 255f - wb) * v;
+            }
+            r += (wr - r) * kLook;
+            g += (wg - g) * kLook;
+            b += (wb - b) * kLook;
             bottom += (mix(look.nightBottom, look.bottom, day) - bottom) * kLook;
             middle += (mix(look.nightMiddle, look.middle, day) - middle) * kLook;
             top += (mix(look.nightTop, look.top, day) - top) * kLook;

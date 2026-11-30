@@ -65,12 +65,18 @@ public final class SkyExtras {
     private static boolean belowWorld;
     private static String biome;
     private static long biomeCheckedAt;
+    /** Time of day in ticks, 0 to 24000 (0 = sunrise). */
+    private static float dayTicks;
+    private static float rain;
     private static Object lastLevel;
     private static long lastFrame;
 
     /** Band going up from y = 0 (clear) to y = 1 (solid), and the same going down to y = -1. */
     private static GpuBuffer bandUp;
     private static GpuBuffer bandDown;
+    /** The same two bands, strongest towards +x and fading to nothing at the sides (for the twilight side). */
+    private static GpuBuffer sideUp;
+    private static GpuBuffer sideDown;
     /** Solid bowl below y = 0. */
     private static GpuBuffer bowl;
     private static boolean failed;
@@ -85,6 +91,8 @@ public final class SkyExtras {
         fogG = fog.color.y();
         fogB = fog.color.z();
         underWater = camera.getFluidInCamera() == FogType.WATER;
+        dayTicks = (float) (level.getOverworldClockTime() % 24000L);
+        rain = Math.max(0f, Math.min(1f, level.getRainLevel(1f)));
         belowWorld = camera.position().y < level.getMinY();
         if (level != lastLevel) {
             lastLevel = level;
@@ -113,8 +121,12 @@ public final class SkyExtras {
 
             if (ring) {
                 reloadIfPacksChanged();
-                float day = Math.max(0f, Math.min(1f, (float) Math.cos(sunAngle) * 2f + 0.5f));
-                STATE.ring(settings.isEmpty() ? null : settings.look(biome), day, fogR, fogG, fogB, seconds);
+                float day = settings.nightStart >= 0
+                        ? 1f - HazeSettings.window(dayTicks, settings.nightStart, settings.nightEnd)
+                        : Math.max(0f, Math.min(1f, (float) Math.cos(sunAngle) * 2f + 0.5f));
+                HazeSettings.Tint violet = settings.violet;
+                STATE.ring(settings.isEmpty() ? null : settings.look(biome), day, fogR, fogG, fogB, seconds,
+                        violet == null ? -1 : violet.color, violet == null ? 0f : violet.at(dayTicks), rain);
             }
             if (belowWorld) STATE.cover(15f, 10f, seconds);
             else if (underWater) STATE.cover(40f, 20f, seconds);
@@ -147,6 +159,25 @@ public final class SkyExtras {
                         new Matrix4f(base).translate(0f, bottom, 0f).scale(1f, middle - bottom, 1f), color);
                 fans(pass, bandDown, FANS, 4,
                         new Matrix4f(base).translate(0f, top, 0f).scale(1f, top - middle, 1f), color);
+                // Twilight: the ring turned towards the twilight colour on the side of the sun. The sun is in
+                // the east (+x) at sunrise and in the west at sunset; the side bands fade out to both sides.
+                HazeSettings.Tint twilight = settings.twilight;
+                float glow = twilight == null ? 0f : twilight.at(dayTicks);
+                if (glow > 0.01f) {
+                    float sunX = (float) -Math.sin(dayTicks / 24000.0 * Math.PI * 2.0 - Math.PI / 2.0);
+                    float amount = Math.min(1f, glow * (1f - rain) * Math.abs(sunX) * 1.57f) * 0.85f;
+                    if (amount > 0.01f) {
+                        Matrix4f side = new Matrix4f(base);
+                        if (sunX < 0f) side.rotateY((float) Math.PI);
+                        Vector4f tint = new Vector4f(((twilight.color >> 16) & 255) / 255f,
+                                ((twilight.color >> 8) & 255) / 255f, (twilight.color & 255) / 255f,
+                                amount * Math.min(1f, STATE.strength));
+                        fans(pass, sideUp, FANS, 4,
+                                new Matrix4f(side).translate(0f, bottom, 0f).scale(1f, middle - bottom, 1f), tint);
+                        fans(pass, sideDown, FANS, 4,
+                                new Matrix4f(side).translate(0f, top, 0f).scale(1f, top - middle, 1f), tint);
+                    }
+                }
             }
             pass.popDebugGroup();
         } catch (RuntimeException e) {
@@ -225,8 +256,10 @@ public final class SkyExtras {
     }
 
     private static void build() {
-        bandUp = band(true);
-        bandDown = band(false);
+        bandUp = band(true, false);
+        bandDown = band(false, false);
+        sideUp = band(true, true);
+        sideDown = band(false, true);
         bowl = bowl();
     }
 
@@ -234,15 +267,15 @@ public final class SkyExtras {
      * A band on a cylinder of radius 1 as one small fan (a quad) per piece. The corners are ordered so
      * that each piece faces the camera in the middle, as the game's sunrise fan does.
      */
-    private static GpuBuffer band(boolean up) {
+    private static GpuBuffer band(boolean up, boolean oneSide) {
         int vertices = FANS * 4;
         try (ByteBufferBuilder bytes = ByteBufferBuilder.exactlySized(vertices * DefaultVertexFormat.POSITION_COLOR.getVertexSize())) {
             BufferBuilder builder = new BufferBuilder(bytes, PrimitiveTopology.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
             for (int row = 0; row < ROWS; row++) {
                 float u0 = row / (float) ROWS;
                 float u1 = (row + 1) / (float) ROWS;
-                int c0 = ARGB.white(ease(u0));
-                int c1 = ARGB.white(ease(u1));
+                float e0 = ease(u0);
+                float e1 = ease(u1);
                 float y0 = up ? u0 : -u0;
                 float y1 = up ? u1 : -u1;
                 for (int i = 0; i < SEGMENTS; i++) {
@@ -250,13 +283,16 @@ public final class SkyExtras {
                     double b = (up ? i + 1 : i) * (Math.PI * 2.0 / SEGMENTS);
                     float ax = (float) Math.cos(a), az = (float) Math.sin(a);
                     float bx = (float) Math.cos(b), bz = (float) Math.sin(b);
-                    builder.addVertex(ax, y0, az).setColor(c0);
-                    builder.addVertex(bx, y0, bz).setColor(c0);
-                    builder.addVertex(bx, y1, bz).setColor(c1);
-                    builder.addVertex(ax, y1, az).setColor(c1);
+                    // One-sided bands: full towards +x (where cos is 1), nothing from the sides on.
+                    float wa = oneSide ? Math.max(0f, ax) : 1f;
+                    float wb = oneSide ? Math.max(0f, bx) : 1f;
+                    builder.addVertex(ax, y0, az).setColor(ARGB.white(e0 * wa));
+                    builder.addVertex(bx, y0, bz).setColor(ARGB.white(e0 * wb));
+                    builder.addVertex(bx, y1, bz).setColor(ARGB.white(e1 * wb));
+                    builder.addVertex(ax, y1, az).setColor(ARGB.white(e1 * wa));
                 }
             }
-            return upload(builder, up ? "Sky Fade band up" : "Sky Fade band down");
+            return upload(builder, (up ? "Sky Fade band up" : "Sky Fade band down") + (oneSide ? " (one side)" : ""));
         }
     }
 

@@ -28,8 +28,22 @@ import io.github.hiveko.skyfade.SkyFade;
  * strongest at {@code middle} and clear again at {@code top}. {@code strength} is its opacity at the
  * middle: 0 means no ring, 1 a middle that is just solid; up to 4 makes the solid part wider and the
  * edges steeper. A colour that is left out follows the game's fog colour, a little
- * lighter. Every {@code night_} value that is left out takes the day value. Anything a biome leaves out
+ * lighter. {@code rain_color}: the colour the ring turns towards while it rains (left out: rain
+ * changes nothing). Every {@code night_} value that is left out takes the day value. Anything a biome leaves out
  * comes from {@code "default"}, and what that leaves out from the values above.
+ *
+ * <p>Three optional entries next to {@code "default"} and {@code "biomes"} apply to every biome. Times
+ * are ticks of the day, 0 to 24000 (0 = sunrise, 6000 = noon, 12000 = sunset, 18000 = midnight); a
+ * window may run past 24000 (start 22800, end 300):
+ * <pre>
+ *   "night": [11700, 23100],
+ *   "violet":   { "color": "#D55246", "sunset": [12000, 13300], "sunrise": [23000, 24000] },
+ *   "twilight": { "color": "#FF9B00", "sunset": [11800, 13300], "sunrise": [22800, 300] }
+ * </pre>
+ * {@code night}: when the night values are used (they fade in and out at the ends of the window);
+ * without it, day and night follow the height of the sun. {@code violet}: during its windows the whole
+ * ring turns towards this colour. {@code twilight}: during its windows the ring turns towards this
+ * colour on the side of the sun only.
  *
  * <p>Several packs can have the file: they are read from the lowest pack to the highest; a higher
  * pack's {@code "default"} values replace the lower ones value by value, and a biome entry replaces
@@ -40,6 +54,8 @@ public final class HazeSettings {
     public static final class Look {
         public int dayColor = -1;
         public int nightColor = -1;
+        /** The colour the ring turns towards in rain; -1 for none. */
+        public int rainColor = -1;
         public float strength = Float.NaN, bottom = Float.NaN, middle = Float.NaN, top = Float.NaN;
         public float nightStrength = Float.NaN, nightBottom = Float.NaN, nightMiddle = Float.NaN, nightTop = Float.NaN;
     }
@@ -47,8 +63,27 @@ public final class HazeSettings {
     /** The highest strength: above 1 the ring is solid over a wider part of the band. */
     public static final float MAX_STRENGTH = 4f;
 
-    private static final String[] KEYS = {"day_color", "night_color", "strength", "bottom", "middle", "top",
+    private static final String[] KEYS = {"day_color", "night_color", "rain_color", "strength", "bottom", "middle", "top",
             "night_strength", "night_bottom", "night_middle", "night_top"};
+
+    /** A colour the ring turns towards during two time windows (around sunset and around sunrise). */
+    public static final class Tint {
+        public int color = -1;
+        public int sunsetStart, sunsetEnd, sunriseStart, sunriseEnd;
+
+        /** How strong the tint is at this time of day, 0 to 1. */
+        public float at(float ticks) {
+            if (color < 0) return 0f;
+            return Math.max(window(ticks, sunsetStart, sunsetEnd), window(ticks, sunriseStart, sunriseEnd));
+        }
+    }
+
+    /** The whole ring turns towards this colour in its windows; null when no pack sets it. */
+    public Tint violet;
+    /** The ring turns towards this colour on the sun's side in its windows; null when no pack sets it. */
+    public Tint twilight;
+    /** The window in which the night values are used, or -1 when day and night follow the sun. */
+    public int nightStart = -1, nightEnd = -1;
 
     private final JsonObject defaults = new JsonObject();
     private final Map<String, JsonObject> biomes = new HashMap<>();
@@ -71,10 +106,80 @@ public final class HazeSettings {
                     if (e.getValue().isJsonObject()) biomes.put(e.getKey(), e.getValue().getAsJsonObject());
                 }
             }
+            if (object.has("night")) {
+                int[] night = range(object.get("night"));
+                if (night != null) {
+                    nightStart = night[0];
+                    nightEnd = night[1];
+                }
+            }
+            if (object.has("violet")) violet = tint(object.get("violet"), violet);
+            if (object.has("twilight")) twilight = tint(object.get("twilight"), twilight);
             files++;
         } catch (RuntimeException e) {
             SkyFade.LOGGER.warn("Sky Fade: could not read haze.json from {} ({}); skipped", from, e.toString());
         }
+    }
+
+    private Tint tint(JsonElement e, Tint before) {
+        if (e == null || !e.isJsonObject()) return before;
+        JsonObject o = e.getAsJsonObject();
+        Tint tint = new Tint();
+        tint.color = color(o, "color");
+        int[] sunset = o.has("sunset") ? range(o.get("sunset")) : null;
+        int[] sunrise = o.has("sunrise") ? range(o.get("sunrise")) : null;
+        if (sunset != null) {
+            tint.sunsetStart = sunset[0];
+            tint.sunsetEnd = sunset[1];
+        }
+        if (sunrise != null) {
+            tint.sunriseStart = sunrise[0];
+            tint.sunriseEnd = sunrise[1];
+        }
+        return tint.color < 0 ? null : tint;
+    }
+
+    /** [start, end] in ticks of the day, each 0 to 24000; null when not readable. */
+    private static int[] range(JsonElement e) {
+        try {
+            if (e != null && e.isJsonArray() && e.getAsJsonArray().size() == 2) {
+                int a = e.getAsJsonArray().get(0).getAsInt();
+                int b = e.getAsJsonArray().get(1).getAsInt();
+                return new int[] {Math.max(0, Math.min(24000, a)), Math.max(0, Math.min(24000, b))};
+            }
+        } catch (RuntimeException ignored) {
+            // not two numbers
+        }
+        return null;
+    }
+
+    /**
+     * How far inside a time window the time of day is: 0 outside, 1 inside, with a soft rise after the
+     * start and a soft fall before the end. The soft parts are a quarter of the window long, at least
+     * 180 and at most 1800 ticks (half the window each when it is shorter than that). A window from 0 to
+     * 24000 is always 1; a window with the same start and end is always 0.
+     */
+    public static float window(float ticks, int start, int end) {
+        if (start == 0 && end == 24000) return 1f;
+        int span = end >= start ? end - start : end + 24000 - start;
+        if (span <= 0) return 0f;
+        if (span >= 24000) return 1f;
+        float t = ticks % 24000f;
+        if (t < 0f) t += 24000f;
+        float in = t - start;
+        if (in < 0f) in += 24000f;
+        if (in > span) return 0f;
+        float soft = Math.min(1800f, Math.max(180f, span * 0.25f));
+        if (span <= soft * 2f) soft = Math.max(1f, span * 0.5f);
+        if (soft <= 1f) return 1f;
+        if (in < soft) return ease(in / soft);
+        if (in > span - soft) return 1f - ease((in - (span - soft)) / soft);
+        return 1f;
+    }
+
+    private static float ease(float u) {
+        u = clamp(u, 0f, 1f);
+        return u * u * (3f - 2f * u);
     }
 
     /** True when no pack has a haze file: then there is no ring anywhere. */
@@ -96,6 +201,7 @@ public final class HazeSettings {
         Look look = new Look();
         look.dayColor = color(own, "day_color");
         look.nightColor = color(own, "night_color");
+        look.rainColor = color(own, "rain_color");
         look.strength = clamp(number(own, "strength", 0f), 0f, MAX_STRENGTH);
         look.bottom = number(own, "bottom", -6f);
         look.middle = number(own, "middle", 0f);
