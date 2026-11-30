@@ -66,7 +66,8 @@ public class SkyFadeScreen extends Screen {
             addRenderableWidget(Button.builder(dhLabel(), b -> {
                 SkyFadeConfig.setDhBiomeFog(!SkyFadeConfig.dhBiomeFog());
                 b.setMessage(dhLabel());
-            }).bounds(x, oy - 24, w, 20).build());
+            }).bounds(x, oy - 24, (w - 6) / 2, 20).build());
+            addRenderableWidget(new DhMaxSlider(x + (w - 6) / 2 + 6, oy - 24, (w - 6) / 2));
         }
         int ow = extras ? (w - 6) / 2 : w;
         addRenderableWidget(Button.builder(occlusionLabel(), b -> {
@@ -114,7 +115,7 @@ public class SkyFadeScreen extends Screen {
 
     /** Shown only with Distant Horizons: biome fog on the real terrain and on its distant terrain. */
     private static Component dhLabel() {
-        return Component.literal("Biome fog with Distant Horizons: " + (SkyFadeConfig.dhBiomeFog() ? "On" : "Off"));
+        return Component.literal("Biome fog with DH: " + (SkyFadeConfig.dhBiomeFog() ? "On" : "Off"));
     }
 
     /** Sodium's Use Fog Occlusion is kept off while this is on. */
@@ -132,6 +133,38 @@ public class SkyFadeScreen extends Screen {
         int blocks = steps * SkyFadeConfig.STEP_BLOCKS;
         String chunks = steps % 2 == 0 ? String.valueOf(steps / 2) : (steps / 2) + ".5";
         return Component.literal("Fade width: " + chunks + (steps == 2 ? " chunk" : " chunks") + " (" + blocks + " blocks)");
+    }
+
+    /** In 5 % steps: the thickest the biome fog may get on Distant Horizons' terrain. */
+    private static final int DH_MAX_STEPS = 20;
+
+    private static Component dhMaxLabel(int steps) {
+        return Component.literal("Thickest on distant terrain: " + (steps * 100 / DH_MAX_STEPS) + "%");
+    }
+
+    /** Saved when the slider is let go of or moved; counts at once. */
+    private static class DhMaxSlider extends AbstractSliderButton {
+        private int steps;
+
+        DhMaxSlider(int x, int y, int w) {
+            super(x, y, w, 20, dhMaxLabel(Math.round(SkyFadeConfig.dhBiomeFogMax() * DH_MAX_STEPS)),
+                    Math.round(SkyFadeConfig.dhBiomeFogMax() * DH_MAX_STEPS) / (double) DH_MAX_STEPS);
+            this.steps = Math.round(SkyFadeConfig.dhBiomeFogMax() * DH_MAX_STEPS);
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(dhMaxLabel(steps));
+        }
+
+        @Override
+        protected void applyValue() {
+            int now = (int) Math.round(this.value * DH_MAX_STEPS);
+            if (now != steps) {
+                steps = now;
+                SkyFadeConfig.setDhBiomeFogMax(steps / (float) DH_MAX_STEPS);
+            }
+        }
     }
 
     private class WidthSlider extends AbstractSliderButton {

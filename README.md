@@ -101,15 +101,18 @@ terrain fade does not pause for Distant Horizons: with Distant Horizons' default
 removed) there is nothing to fade; with its "Enable Vanilla Fog" on, the real terrain's edge fades
 into the sky in front of Distant Horizons' terrain.
 
-**Biome fog with Distant Horizons** (button shown when Distant Horizons is installed, or
+**Biome fog with Distant Horizons** (button "Biome fog with DH", shown when Distant Horizons is installed, or
 `dh_biome_fog`; 26.3 jar only, **off** by default): Distant Horizons removes all of the game's fog
 while it renders, also biome fog set by a resource pack, a data pack or a fog mod. With this on,
 leave Distant Horizons' "Enable Vanilla Fog" off: Sky Fade puts the normal fog back on the real
 terrain (the fog at the edge of the render distance stays removed) and gives the same start and end
 to Distant Horizons' own fog as a straight fog, so the fog runs on from the real terrain into the
 distant terrain. Mind that the game's normal fog ends somewhere: distant terrain beyond that end is
-fully fogged. `dh_biome_fog_max` (0 to 1, default 1) limits how thick the fog may get on Distant
-Horizons' terrain, so the far landscape stays visible.
+fully fogged. The slider next to the button, **Thickest on distant terrain** (`dh_biome_fog_max`, 0 to 1,
+default 1 = 100 %), limits how thick the fog may get on Distant Horizons' terrain, so the far
+landscape stays visible. It only affects Distant Horizons' terrain; where the biome fog is already
+thicker than that at the edge of the render distance, the distant terrain behind it is clearer than
+the real terrain in front of it.
 
 ## Supported versions
 

@@ -150,6 +150,12 @@ public final class SkyFadeConfig {
         return dhBiomeFogMax;
     }
 
+    public static void setDhBiomeFogMax(float max) {
+        if (fadeWidth < 0) load();
+        dhBiomeFogMax = Math.max(0f, Math.min(1f, max));
+        save();
+    }
+
     private static Path file() {
         return FabricLoader.getInstance().getConfigDir().resolve(FILE);
     }
