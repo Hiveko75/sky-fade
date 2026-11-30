@@ -68,6 +68,7 @@ public final class SkyExtras {
     /** Time of day in ticks, 0 to 24000 (0 = sunrise). */
     private static float dayTicks;
     private static float rain;
+    private static float thunder;
     private static Object lastLevel;
     private static long lastFrame;
 
@@ -93,6 +94,7 @@ public final class SkyExtras {
         underWater = camera.getFluidInCamera() == FogType.WATER;
         dayTicks = (float) (level.getOverworldClockTime() % 24000L);
         rain = Math.max(0f, Math.min(1f, level.getRainLevel(1f)));
+        thunder = Math.max(0f, Math.min(1f, level.getThunderLevel(1f)));
         belowWorld = camera.position().y < level.getMinY();
         if (level != lastLevel) {
             lastLevel = level;
@@ -126,7 +128,7 @@ public final class SkyExtras {
                         : Math.max(0f, Math.min(1f, (float) Math.cos(sunAngle) * 2f + 0.5f));
                 HazeSettings.Tint violet = settings.violet;
                 STATE.ring(settings.isEmpty() ? null : settings.look(biome), day, fogR, fogG, fogB, seconds,
-                        violet == null ? -1 : violet.color, violet == null ? 0f : violet.at(dayTicks), rain);
+                        violet == null ? -1 : violet.color, violet == null ? 0f : violet.at(dayTicks), rain, thunder);
             }
             if (belowWorld) STATE.cover(15f, 10f, seconds);
             else if (underWater) STATE.cover(40f, 20f, seconds);

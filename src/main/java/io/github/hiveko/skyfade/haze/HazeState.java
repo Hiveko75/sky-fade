@@ -26,16 +26,17 @@ public final class HazeState {
      * @param seconds  time since the last call
      */
     public void ring(HazeSettings.Look look, float day, float fogR, float fogG, float fogB, float seconds) {
-        ring(look, day, fogR, fogG, fogB, seconds, -1, 0f, 0f);
+        ring(look, day, fogR, fogG, fogB, seconds, -1, 0f, 0f, 0f);
     }
 
     /**
      * As above, and the whole ring turned towards {@code violetColor} (-1 for none) by {@code violet}
      * (0 to 1; it is fully that colour from about three quarters on). {@code rain} (0 to 1) turns the ring
-     * towards the look's rain colour and holds the violet back.
+     * towards the look's rain colour and holds the violet back;
+     * {@code thunder} (0 to 1) then turns it towards the thunder colour.
      */
     public void ring(HazeSettings.Look look, float day, float fogR, float fogG, float fogB, float seconds,
-                     int violetColor, float violet, float rain) {
+                     int violetColor, float violet, float rain, float thunder) {
         float wantStrength = 0f;
         if (look != null) wantStrength = mix(look.nightStrength, look.strength, day);
         float k = ringSet ? step(seconds, RING_SECONDS) : 1f;
@@ -55,6 +56,12 @@ public final class HazeState {
                 wr += (((look.rainColor >> 16) & 255) / 255f - wr) * rain;
                 wg += (((look.rainColor >> 8) & 255) / 255f - wg) * rain;
                 wb += ((look.rainColor & 255) / 255f - wb) * rain;
+            }
+            thunder = clamp(thunder, 0f, 1f);
+            if (look.thunderColor >= 0 && thunder > 0f) {
+                wr += (((look.thunderColor >> 16) & 255) / 255f - wr) * thunder;
+                wg += (((look.thunderColor >> 8) & 255) / 255f - wg) * thunder;
+                wb += ((look.thunderColor & 255) / 255f - wb) * thunder;
             }
             if (violetColor >= 0 && violet > 0f) {
                 float v = clamp(violet * (1f - rain) * 1.35f, 0f, 1f);

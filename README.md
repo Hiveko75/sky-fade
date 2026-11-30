@@ -52,6 +52,7 @@ by itself.
   lighter.
 - `rain_color`: the colour the ring turns towards while it rains. Left out, rain changes nothing.
   Rain also holds the violet and twilight colours back.
+- `thunder_color`: the same for a thunderstorm, on top of the rain colour.
 - `night_strength`, `night_bottom`, `night_middle`, `night_top`: the same for the night; left out, the
   day value is used. Day and night blend with the height of the sun.
 - Anything a biome leaves out comes from `"default"`. A biome that is not listed gets the defaults
