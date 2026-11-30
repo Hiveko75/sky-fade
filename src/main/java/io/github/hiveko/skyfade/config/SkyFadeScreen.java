@@ -13,12 +13,14 @@ import net.minecraft.network.chat.Component;
  * Sky Fade's settings screen (Mod Menu → Sky Fade → Configure), made of Minecraft's own widgets: the fade
  * width slider and Done. When the width changed, Done saves it and reloads resources, so Sodium's terrain
  * shader is made again with the new width. In the jars that draw into the sky there are also two
- * buttons, for the horizon cover and the haze ring; those are saved and count at once.
+ * buttons for the horizon cover and the haze ring, saved and counting at once, and one for the thick fog
+ * blend, which is part of the terrain shader and so also needs the reload on Done.
  */
 public class SkyFadeScreen extends Screen {
     private static final int MAX_STEPS = SkyFadeConfig.MAX_BLOCKS / SkyFadeConfig.STEP_BLOCKS;
     private final Screen parent;
     private final int before;
+    private final boolean blendBefore;
     /** Fade width in half chunks (8 blocks each); 0 = game default. */
     private int steps;
 
@@ -26,6 +28,7 @@ public class SkyFadeScreen extends Screen {
         super(Component.literal("Sky Fade"));
         this.parent = parent;
         this.before = SkyFadeConfig.fadeWidth();
+        this.blendBefore = SkyFadeConfig.thickFogBlendActive();
         this.steps = Math.min(MAX_STEPS, (before + SkyFadeConfig.STEP_BLOCKS / 2) / SkyFadeConfig.STEP_BLOCKS);
     }
 
@@ -52,6 +55,10 @@ public class SkyFadeScreen extends Screen {
                 SkyFadeConfig.setHazeRing(!SkyFadeConfig.hazeRing());
                 b.setMessage(ringLabel());
             }).bounds(x + half + 6, by, half, 20).build());
+            addRenderableWidget(Button.builder(blendLabel(), b -> {
+                SkyFadeConfig.setThickFogBlend(!SkyFadeConfig.thickFogBlend());
+                b.setMessage(blendLabel());
+            }).bounds(x, by - 24, w, 20).build());
         }
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds((this.width - 200) / 2, this.height - 36, 200, 20).build());
@@ -62,10 +69,12 @@ public class SkyFadeScreen extends Screen {
         int after = steps * SkyFadeConfig.STEP_BLOCKS;
         Minecraft mc = Minecraft.getInstance();
         ScreenSwitch.open(parent);
+        boolean reload = SkyFadeConfig.thickFogBlendActive() != blendBefore;
         if (after != before) {
             SkyFadeConfig.setFadeWidth(after);
-            mc.reloadResourcePacks();
+            reload = true;
         }
+        if (reload) mc.reloadResourcePacks();
     }
 
     /** Hides sun, moon and stars below the horizon. */
@@ -76,6 +85,12 @@ public class SkyFadeScreen extends Screen {
     /** The haze band around the horizon, from resource packs. */
     private static Component ringLabel() {
         return Component.literal("Haze ring: " + (SkyFadeConfig.hazeRing() ? "On" : "Off"));
+    }
+
+    /** The last tenth of thick normal fog fades into the sky; only with the horizon cover. */
+    private static Component blendLabel() {
+        return Component.literal("Thick fog fades into the sky: " + (SkyFadeConfig.thickFogBlend() ? "On" : "Off")
+                + (SkyFadeConfig.thickFogBlend() && !SkyFadeConfig.horizonCover() ? " (needs Horizon cover)" : ""));
     }
 
     private static Component label(int steps) {

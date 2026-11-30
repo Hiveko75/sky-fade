@@ -16,6 +16,10 @@ import io.github.hiveko.skyfade.config.SkyFadeConfig;
  * ({@value #SAMPLER}) at this pixel. Before the render distance fog starts, the result is exactly
  * Sodium's.
  *
+ * <p>With the thick fog blend on, the last tenth of the normal fog fades into the sky as well (what
+ * Minecraft 26.4 does), so terrain hidden by rain or biome fog does not end as a flat-coloured shape
+ * against the sky.
+ *
  * <p>Older versions (Minecraft 1.21.1) have a single fog with one start and end. There the fog keeps
  * its strength and only its colour becomes the sky at this pixel.
  *
@@ -108,6 +112,7 @@ public final class ShaderPatch {
                 in + "    vec4 sf_color = _linearFog(" + String.join(", ", color, distance, fogColor, environmentFog, "vec2(1.0e30, 2.0e30)", fade) + ");",
                 "#ifdef USE_FOG",
                 in + "    float sf_edge = linear_fog_value(" + distance + ".x, " + start(renderFog + ".x", renderFog + ".y", false) + ", " + renderFog + ".y);",
+                thick(in, distance, environmentFog),
                 in + "    if (sf_edge > 0.0) {",
                 in + "        vec3 sf_sky = sf_skyAt(ivec2(gl_FragCoord.xy));",
                 "#ifdef OIT_ACCUMULATE",
@@ -130,6 +135,17 @@ public final class ShaderPatch {
                 in + "    sf_fog.rgb = sf_skyAt(ivec2(gl_FragCoord.xy));",
                 in + "}",
                 in + set + "_linearFog(" + String.join(", ", color, distance, "sf_fog", start, fogEnd) + ");");
+    }
+
+    /**
+     * The thick fog blend ({@link SkyFadeConfig#thickFogBlendActive()}): the last tenth of the normal fog
+     * also fades into the sky, so terrain that this fog hides completely ends as sky, not as a flat colour.
+     * The normal fog uses the straight-line distance ({@code distance.y}), as in Sodium's {@code _linearFog}.
+     */
+    private static String thick(String in, String distance, String environmentFog) {
+        if (!SkyFadeConfig.thickFogBlendActive()) return in + "    // Sky Fade: thick fog blend off";
+        return in + "    sf_edge = max(sf_edge, smoothstep(0.9, 1.0, linear_fog_value(" + distance + ".y, "
+                + environmentFog + ".x, " + environmentFog + ".y)));";
     }
 
     /** Where the fade starts: the game's own start, or the set width before the end. */

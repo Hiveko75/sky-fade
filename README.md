@@ -74,6 +74,13 @@ optional.
 **Horizon cover** and **Haze ring** (same screen, or `horizon_cover` and `haze_ring` in the same file,
 `true`/`false`; 26.3 jar only): switch the two off or on. They count at once.
 
+**Thick fog fades into the sky** (same screen, or `thick_fog_blend`; 26.3 jar only, on by default):
+where the normal fog (rain, a foggy biome, water, another mod's fog) hides terrain almost completely,
+its last tenth fades into the sky instead of the flat fog colour, as in Minecraft 26.4. Without it,
+terrain lost in thick fog can stand as a flat-coloured shape against the sky. It only works while the
+horizon cover is on, because under water the cover is what keeps the real sky out. It is part of the
+terrain shader, so Done reloads the resources once when it changed.
+
 ## Supported versions
 
 One jar per Minecraft version; each works with these Sodium versions (pre-releases in between included):
