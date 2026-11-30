@@ -81,6 +81,18 @@ terrain lost in thick fog can stand as a flat-coloured shape against the sky. It
 horizon cover is on, because under water the cover is what keeps the real sky out. It is part of the
 terrain shader, so Done reloads the resources once when it changed.
 
+**Sodium fog occlusion** (same screen, or `sodium_fog_occlusion_off`; all jars, on by default): keeps
+Sodium's "Use Fog Occlusion" switched off while the game runs. With that Sodium option on, chunks
+behind the end of the fog are not drawn, which shows as missing terrain when a biome's fog is close.
+Sky Fade only sets the value in the running game; switching this setting off later does not switch
+Sodium's option back on.
+
+**Voxy terrain in close fog** (same screen, or `voxy_keep_distant_terrain`; 26.3 jar only, on by
+default): Voxy stops drawing its distant terrain altogether when the normal fog ends inside the
+render distance, so with close biome fog the far landscape vanishes. With this on, Voxy always draws
+it; the fog Voxy puts on that terrain is not changed. Made for Voxy 0.2.20; left to Atmospherics when
+that mod is installed (it does the same).
+
 ## Supported versions
 
 One jar per Minecraft version; each works with these Sodium versions (pre-releases in between included):

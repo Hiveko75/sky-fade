@@ -104,6 +104,50 @@ public class SkyFade implements ClientModInitializer {
             checkedAt = now;
             shaderPack = shaderPackInUse();
             active = !shaderPack && !voxyRendering();
+            keepSodiumFogOcclusionOff();
+        }
+    }
+
+    private static boolean sodiumOptionsFailed;
+    private static java.lang.reflect.Method sodiumOptions;
+    private static java.lang.reflect.Field sodiumPerformance;
+    private static java.lang.reflect.Field sodiumFogOcclusion;
+    private static boolean fogOcclusionLogged;
+
+    /**
+     * Keeps Sodium's "Use Fog Occlusion" off while the setting is on. With it on, Sodium does not draw
+     * chunks behind the end of the fog, which shows as missing terrain when a biome's fog is close and
+     * fades into the sky. Sodium reads the option every frame, so setting the value is enough; Sodium's
+     * own settings file is only changed when Sodium saves its settings itself.
+     */
+    private static void keepSodiumFogOcclusionOff() {
+        if (sodiumOptionsFailed || !io.github.hiveko.skyfade.config.SkyFadeConfig.sodiumFogOcclusionOff()) return;
+        try {
+            if (sodiumOptions == null) {
+                sodiumOptions = Class.forName("net.caffeinemc.mods.sodium.client.SodiumClientMod").getMethod("options");
+            }
+            Object options;
+            try {
+                options = sodiumOptions.invoke(null);
+            } catch (java.lang.reflect.InvocationTargetException notReadyYet) {
+                return;
+            }
+            if (options == null) return;
+            if (sodiumFogOcclusion == null) {
+                sodiumPerformance = options.getClass().getField("performance");
+                sodiumFogOcclusion = sodiumPerformance.getType().getField("useFogOcclusion");
+            }
+            Object performance = sodiumPerformance.get(options);
+            if (sodiumFogOcclusion.getBoolean(performance)) {
+                sodiumFogOcclusion.setBoolean(performance, false);
+                if (!fogOcclusionLogged) {
+                    fogOcclusionLogged = true;
+                    LOGGER.info("Sky Fade switched Sodium's Use Fog Occlusion off (setting sodium_fog_occlusion_off)");
+                }
+            }
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+            sodiumOptionsFailed = true;
+            LOGGER.warn("Sky Fade could not reach Sodium's Use Fog Occlusion option; it is left as it is ({})", e.toString());
         }
     }
 

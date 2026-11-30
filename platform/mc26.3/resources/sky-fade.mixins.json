@@ -10,7 +10,8 @@
     "LevelRendererMixin",
     "ShaderChunkRendererMixin",
     "ShaderManagerConfigsMixin",
-    "SkyRendererMixin"
+    "SkyRendererMixin",
+    "VoxyFogCutoffMixin"
   ],
   "injectors": {
     "defaultRequire": 1

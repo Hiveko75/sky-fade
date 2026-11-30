@@ -29,6 +29,11 @@ import net.fabricmc.loader.api.FabricLoader;
  * fog colour. Only together with the horizon cover ({@link #thickFogBlendActive()}), because under
  * water the cover is what keeps the real sky out of that picture. Built into the terrain shader like
  * the fade width.
+ *
+ * <p>{@code voxy_keep_distant_terrain} (true/false; jars with the Voxy hook): Voxy keeps drawing its
+ * distant terrain when the normal fog ends inside the render distance. {@code sodium_fog_occlusion_off}
+ * (true/false): Sodium's "Use Fog Occlusion" is kept switched off while the game runs, so close fog
+ * does not stop chunks from being drawn.
  */
 public final class SkyFadeConfig {
     /** The widest fade: 4 chunks. The slider goes in half chunks (8 blocks). */
@@ -39,6 +44,8 @@ public final class SkyFadeConfig {
     private static boolean horizonCover = true;
     private static boolean hazeRing = true;
     private static boolean thickFogBlend = true;
+    private static boolean voxyKeepTerrain = true;
+    private static boolean sodiumFogOcclusionOff = true;
 
     private SkyFadeConfig() {}
 
@@ -91,6 +98,28 @@ public final class SkyFadeConfig {
         return io.github.hiveko.skyfade.SkyFade.skyExtras() && thickFogBlend() && horizonCover();
     }
 
+    public static boolean voxyKeepTerrain() {
+        if (fadeWidth < 0) load();
+        return voxyKeepTerrain;
+    }
+
+    public static void setVoxyKeepTerrain(boolean on) {
+        if (fadeWidth < 0) load();
+        voxyKeepTerrain = on;
+        save();
+    }
+
+    public static boolean sodiumFogOcclusionOff() {
+        if (fadeWidth < 0) load();
+        return sodiumFogOcclusionOff;
+    }
+
+    public static void setSodiumFogOcclusionOff(boolean on) {
+        if (fadeWidth < 0) load();
+        sodiumFogOcclusionOff = on;
+        save();
+    }
+
     private static Path file() {
         return FabricLoader.getInstance().getConfigDir().resolve(FILE);
     }
@@ -105,6 +134,8 @@ public final class SkyFadeConfig {
             horizonCover = !"false".equalsIgnoreCase(props.getProperty("horizon_cover", "true").trim());
             hazeRing = !"false".equalsIgnoreCase(props.getProperty("haze_ring", "true").trim());
             thickFogBlend = !"false".equalsIgnoreCase(props.getProperty("thick_fog_blend", "true").trim());
+            voxyKeepTerrain = !"false".equalsIgnoreCase(props.getProperty("voxy_keep_distant_terrain", "true").trim());
+            sodiumFogOcclusionOff = !"false".equalsIgnoreCase(props.getProperty("sodium_fog_occlusion_off", "true").trim());
             fadeWidth = Math.max(0, Math.min(MAX_BLOCKS, Integer.parseInt(props.getProperty("fade_width", "0").trim())));
         } catch (IOException | NumberFormatException e) {
             SkyFade.LOGGER.warn("Could not read {} ({}); using the game's own fade width", file, e.toString());
@@ -118,10 +149,12 @@ public final class SkyFadeConfig {
         props.setProperty("horizon_cover", Boolean.toString(horizonCover));
         props.setProperty("haze_ring", Boolean.toString(hazeRing));
         props.setProperty("thick_fog_blend", Boolean.toString(thickFogBlend));
+        props.setProperty("voxy_keep_distant_terrain", Boolean.toString(voxyKeepTerrain));
+        props.setProperty("sodium_fog_occlusion_off", Boolean.toString(sodiumFogOcclusionOff));
         try {
             Files.createDirectories(file.getParent());
             try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-                props.store(writer, "Sky Fade. fade_width: blocks before the edge of the render distance where the fade into the sky starts (0 = the game's own: a tenth of the render distance, 4 to 64 blocks; at most 64). horizon_cover: hide sun, moon and stars below the horizon. haze_ring: the haze band from resource packs (assets/sky-fade/haze.json). thick_fog_blend: the last tenth of thick normal fog fades into the sky (needs horizon_cover)");
+                props.store(writer, "Sky Fade. fade_width: blocks before the edge of the render distance where the fade into the sky starts (0 = the game's own: a tenth of the render distance, 4 to 64 blocks; at most 64). horizon_cover: hide sun, moon and stars below the horizon. haze_ring: the haze band from resource packs (assets/sky-fade/haze.json). thick_fog_blend: the last tenth of thick normal fog fades into the sky (needs horizon_cover). voxy_keep_distant_terrain: Voxy draws its distant terrain also when the fog ends inside the render distance. sodium_fog_occlusion_off: keep Sodium's Use Fog Occlusion switched off");
             }
         } catch (IOException e) {
             SkyFade.LOGGER.warn("Could not save {} ({})", file, e.toString());

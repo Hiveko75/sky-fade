@@ -36,7 +36,7 @@ public class SkyFadeScreen extends Screen {
     protected void init() {
         int w = 310;
         int x = (this.width - w) / 2;
-        int y = this.height / 4;
+        int y = this.height / 6;
         addRenderableWidget(new StringWidget(x, y, w, 9, this.title, this.font));
         addRenderableWidget(new WidthSlider(x, y + 20, w));
         addRenderableWidget(new MultiLineTextWidget(x, y + 48, Component.literal(
@@ -59,6 +59,19 @@ public class SkyFadeScreen extends Screen {
                 SkyFadeConfig.setThickFogBlend(!SkyFadeConfig.thickFogBlend());
                 b.setMessage(blendLabel());
             }).bounds(x, by - 24, w, 20).build());
+        }
+        boolean extras = io.github.hiveko.skyfade.SkyFade.skyExtras();
+        int oy = extras ? this.height - 112 : this.height - 64;
+        int ow = extras ? (w - 6) / 2 : w;
+        addRenderableWidget(Button.builder(occlusionLabel(), b -> {
+            SkyFadeConfig.setSodiumFogOcclusionOff(!SkyFadeConfig.sodiumFogOcclusionOff());
+            b.setMessage(occlusionLabel());
+        }).bounds(x, oy, ow, 20).build());
+        if (extras) {
+            addRenderableWidget(Button.builder(voxyLabel(), b -> {
+                SkyFadeConfig.setVoxyKeepTerrain(!SkyFadeConfig.voxyKeepTerrain());
+                b.setMessage(voxyLabel());
+            }).bounds(x + ow + 6, oy, ow, 20).build());
         }
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds((this.width - 200) / 2, this.height - 36, 200, 20).build());
@@ -91,6 +104,16 @@ public class SkyFadeScreen extends Screen {
     private static Component blendLabel() {
         return Component.literal("Thick fog fades into the sky: " + (SkyFadeConfig.thickFogBlend() ? "On" : "Off")
                 + (SkyFadeConfig.thickFogBlend() && !SkyFadeConfig.horizonCover() ? " (needs Horizon cover)" : ""));
+    }
+
+    /** Sodium's Use Fog Occlusion is kept off while this is on. */
+    private static Component occlusionLabel() {
+        return Component.literal("Sodium fog occlusion: " + (SkyFadeConfig.sodiumFogOcclusionOff() ? "Kept off" : "Not touched"));
+    }
+
+    /** Voxy keeps drawing its distant terrain when the fog ends inside the render distance. */
+    private static Component voxyLabel() {
+        return Component.literal("Voxy terrain in close fog: " + (SkyFadeConfig.voxyKeepTerrain() ? "Shown" : "Voxy decides"));
     }
 
     private static Component label(int steps) {
