@@ -93,6 +93,14 @@ render distance, so with close biome fog the far landscape vanishes. With this o
 it; the fog Voxy puts on that terrain is not changed. Made for Voxy 0.2.20; left to Atmospherics when
 that mod is installed (it does the same).
 
+**Distant Horizons** (`dh_fog_follows_ring` in the file; 26.3 jar only, on by default): Distant
+Horizons fades its far terrain into one flat fog colour. While a haze ring is drawn, Sky Fade hands
+it the ring's colour at the horizon instead, through Distant Horizons' own fog event, so the farthest
+terrain ends in the colour of the haze behind it. It is one colour for the whole view. Sky Fade's
+terrain fade does not pause for Distant Horizons: with Distant Horizons' default (the game's fog
+removed) there is nothing to fade; with its "Enable Vanilla Fog" on, the real terrain's edge fades
+into the sky in front of Distant Horizons' terrain.
+
 ## Supported versions
 
 One jar per Minecraft version; each works with these Sodium versions (pre-releases in between included):

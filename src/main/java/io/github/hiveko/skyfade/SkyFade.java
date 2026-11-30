@@ -53,6 +53,15 @@ public class SkyFade implements ClientModInitializer {
         } else {
             LOGGER.warn("Sky Fade's terrain fade is off: made for Sodium {}, found {}", SodiumCheck.expected(), SodiumCheck.installed());
         }
+        // Distant Horizons (jars with the haze ring): its fog colour follows the ring. The class is only
+        // touched when Distant Horizons is installed, because it extends one of its classes.
+        if (skyExtras() && FabricLoader.getInstance().isModLoaded("distanthorizons")) {
+            try {
+                Class.forName("io.github.hiveko.skyfade.compat.DhFog").getMethod("register").invoke(null);
+            } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+                LOGGER.warn("Sky Fade could not hook Distant Horizons' fog ({}); its fog colour stays its own", e.toString());
+            }
+        }
     }
 
     private static Boolean skyExtras;

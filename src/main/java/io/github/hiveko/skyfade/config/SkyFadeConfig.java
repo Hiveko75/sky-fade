@@ -46,6 +46,7 @@ public final class SkyFadeConfig {
     private static boolean thickFogBlend = true;
     private static boolean voxyKeepTerrain = true;
     private static boolean sodiumFogOcclusionOff = true;
+    private static boolean dhFogFollowsRing = true;
 
     private SkyFadeConfig() {}
 
@@ -120,6 +121,12 @@ public final class SkyFadeConfig {
         save();
     }
 
+    /** Distant Horizons' fog colour follows the haze ring (jars with the ring); file setting only. */
+    public static boolean dhFogFollowsRing() {
+        if (fadeWidth < 0) load();
+        return dhFogFollowsRing;
+    }
+
     private static Path file() {
         return FabricLoader.getInstance().getConfigDir().resolve(FILE);
     }
@@ -136,6 +143,7 @@ public final class SkyFadeConfig {
             thickFogBlend = !"false".equalsIgnoreCase(props.getProperty("thick_fog_blend", "true").trim());
             voxyKeepTerrain = !"false".equalsIgnoreCase(props.getProperty("voxy_keep_distant_terrain", "true").trim());
             sodiumFogOcclusionOff = !"false".equalsIgnoreCase(props.getProperty("sodium_fog_occlusion_off", "true").trim());
+            dhFogFollowsRing = !"false".equalsIgnoreCase(props.getProperty("dh_fog_follows_ring", "true").trim());
             fadeWidth = Math.max(0, Math.min(MAX_BLOCKS, Integer.parseInt(props.getProperty("fade_width", "0").trim())));
         } catch (IOException | NumberFormatException e) {
             SkyFade.LOGGER.warn("Could not read {} ({}); using the game's own fade width", file, e.toString());
@@ -151,10 +159,11 @@ public final class SkyFadeConfig {
         props.setProperty("thick_fog_blend", Boolean.toString(thickFogBlend));
         props.setProperty("voxy_keep_distant_terrain", Boolean.toString(voxyKeepTerrain));
         props.setProperty("sodium_fog_occlusion_off", Boolean.toString(sodiumFogOcclusionOff));
+        props.setProperty("dh_fog_follows_ring", Boolean.toString(dhFogFollowsRing));
         try {
             Files.createDirectories(file.getParent());
             try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-                props.store(writer, "Sky Fade. fade_width: blocks before the edge of the render distance where the fade into the sky starts (0 = the game's own: a tenth of the render distance, 4 to 64 blocks; at most 64). horizon_cover: hide sun, moon and stars below the horizon. haze_ring: the haze band from resource packs (assets/sky-fade/haze.json). thick_fog_blend: the last tenth of thick normal fog fades into the sky (needs horizon_cover). voxy_keep_distant_terrain: Voxy draws its distant terrain also when the fog ends inside the render distance. sodium_fog_occlusion_off: keep Sodium's Use Fog Occlusion switched off");
+                props.store(writer, "Sky Fade. fade_width: blocks before the edge of the render distance where the fade into the sky starts (0 = the game's own: a tenth of the render distance, 4 to 64 blocks; at most 64). horizon_cover: hide sun, moon and stars below the horizon. haze_ring: the haze band from resource packs (assets/sky-fade/haze.json). thick_fog_blend: the last tenth of thick normal fog fades into the sky (needs horizon_cover). voxy_keep_distant_terrain: Voxy draws its distant terrain also when the fog ends inside the render distance. sodium_fog_occlusion_off: keep Sodium's Use Fog Occlusion switched off. dh_fog_follows_ring: Distant Horizons' fog colour follows the haze ring");
             }
         } catch (IOException e) {
             SkyFade.LOGGER.warn("Could not save {} ({})", file, e.toString());

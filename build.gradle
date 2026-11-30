@@ -32,6 +32,8 @@ dependencies {
     implementation "net.fabricmc:fabric-loader:${v.loader_version}"
     // Sodium is not needed to compile: its classes are hooked by name.
     compileOnly(v.modmenu) { transitive = false }
+    // Other mods some jars have optional hooks for (never needed at run time).
+    if (v.compat) v.compat.toString().split(',').each { dep -> compileOnly(dep.trim()) { transitive = false } }
 }
 
 processResources {

@@ -120,6 +120,7 @@ public final class SkyExtras {
             else STATE.cover(-1f, -8f, seconds);
 
             boolean drawRing = ring && STATE.strength > 0.003f;
+            ringDrawnAt = drawRing ? now : 0;
             if (!cover && !drawRing) return;
             if (bandUp == null) build();
 
@@ -151,6 +152,18 @@ public final class SkyExtras {
             failed = true;
             SkyFade.LOGGER.error("Sky Fade could not draw the horizon cover and haze ring; both are off until the game restarts", e);
         }
+    }
+
+    private static long ringDrawnAt;
+
+    /**
+     * The colour at the horizon while a haze ring is being drawn: the ring over the game's fog colour, as
+     * strong as the ring is. Null when there is no ring (off, strength 0, shader pack, not drawn lately).
+     */
+    public static float[] horizonColor() {
+        if (ringDrawnAt == 0 || System.nanoTime() - ringDrawnAt > 1_000_000_000L) return null;
+        float a = Math.min(1f, STATE.strength);
+        return new float[] {fogR + (STATE.r - fogR) * a, fogG + (STATE.g - fogG) * a, fogB + (STATE.b - fogB) * a};
     }
 
     private static void fans(RenderPass pass, GpuBuffer buffer, int count, int vertices, Matrix4f transform, Vector4f color) {
