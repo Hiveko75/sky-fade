@@ -18,6 +18,11 @@ import net.fabricmc.loader.api.FabricLoader;
  * starts. 0 means the game's own render distance fog, which is a tenth of the render distance, between
  * 4 and 64 blocks. At most 64 blocks (4 chunks). The value is built into Sodium's terrain shader, so a change counts after the
  * shaders are made again (a resource reload, done by the settings screen).
+ *
+ * <p>{@code horizon_cover} (true/false): the sky below the horizon is covered in the fog colour, so sun,
+ * moon and stars do not show there. {@code haze_ring} (true/false): the band of haze around the horizon
+ * that resource packs describe per biome. Both only in the jars that draw into the sky
+ * ({@link io.github.hiveko.skyfade.SkyFade#skyExtras()}); they count at once.
  */
 public final class SkyFadeConfig {
     /** The widest fade: 4 chunks. The slider goes in half chunks (8 blocks). */
@@ -25,6 +30,8 @@ public final class SkyFadeConfig {
     public static final int STEP_BLOCKS = 8;
     private static final String FILE = "sky-fade.properties";
     private static int fadeWidth = -1;
+    private static boolean horizonCover = true;
+    private static boolean hazeRing = true;
 
     private SkyFadeConfig() {}
 
@@ -39,6 +46,28 @@ public final class SkyFadeConfig {
         save();
     }
 
+    public static boolean horizonCover() {
+        if (fadeWidth < 0) load();
+        return horizonCover;
+    }
+
+    public static boolean hazeRing() {
+        if (fadeWidth < 0) load();
+        return hazeRing;
+    }
+
+    public static void setHorizonCover(boolean on) {
+        if (fadeWidth < 0) load();
+        horizonCover = on;
+        save();
+    }
+
+    public static void setHazeRing(boolean on) {
+        if (fadeWidth < 0) load();
+        hazeRing = on;
+        save();
+    }
+
     private static Path file() {
         return FabricLoader.getInstance().getConfigDir().resolve(FILE);
     }
@@ -50,6 +79,8 @@ public final class SkyFadeConfig {
         Properties props = new Properties();
         try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
             props.load(reader);
+            horizonCover = !"false".equalsIgnoreCase(props.getProperty("horizon_cover", "true").trim());
+            hazeRing = !"false".equalsIgnoreCase(props.getProperty("haze_ring", "true").trim());
             fadeWidth = Math.max(0, Math.min(MAX_BLOCKS, Integer.parseInt(props.getProperty("fade_width", "0").trim())));
         } catch (IOException | NumberFormatException e) {
             SkyFade.LOGGER.warn("Could not read {} ({}); using the game's own fade width", file, e.toString());
@@ -60,10 +91,12 @@ public final class SkyFadeConfig {
         Path file = file();
         Properties props = new Properties();
         props.setProperty("fade_width", Integer.toString(fadeWidth));
+        props.setProperty("horizon_cover", Boolean.toString(horizonCover));
+        props.setProperty("haze_ring", Boolean.toString(hazeRing));
         try {
             Files.createDirectories(file.getParent());
             try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-                props.store(writer, "Sky Fade. fade_width: blocks before the edge of the render distance where the fade into the sky starts (0 = the game's own: a tenth of the render distance, 4 to 64 blocks; at most 64)");
+                props.store(writer, "Sky Fade. fade_width: blocks before the edge of the render distance where the fade into the sky starts (0 = the game's own: a tenth of the render distance, 4 to 64 blocks; at most 64). horizon_cover: hide sun, moon and stars below the horizon. haze_ring: the haze band from resource packs (assets/sky-fade/haze.json)");
             }
         } catch (IOException e) {
             SkyFade.LOGGER.warn("Could not save {} ({})", file, e.toString());

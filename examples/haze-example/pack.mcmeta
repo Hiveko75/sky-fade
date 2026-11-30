@@ -1,0 +1,8 @@
+{
+  "pack": {
+    "description": "Sky Fade haze ring example",
+    "min_format": 1,
+    "max_format": 9999,
+    "pack_format": 46
+  }
+}

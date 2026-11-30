@@ -1,0 +1,89 @@
+package io.github.hiveko.skyfade.haze;
+
+/**
+ * What the haze ring and the horizon cover look like right now. The values follow their targets a
+ * little at a time, so the ring changes colour and height smoothly when the camera enters another
+ * biome, when day turns to night and when the camera goes under water.
+ */
+public final class HazeState {
+    /** Seconds for the ring to get most of the way (63 %) to a new biome's haze. */
+    private static final float RING_SECONDS = 2.5f;
+    /** The same for the horizon cover rising and sinking (under water, below the world). */
+    private static final float COVER_SECONDS = 0.35f;
+
+    public float r, g, b;
+    public float strength;
+    public float bottom = -6f, middle = 0f, top = 10f;
+    /** Horizon cover: clear above {@code coverStart}, solid from {@code coverEnd} down (degrees). */
+    public float coverStart = -1f, coverEnd = -8f;
+    private boolean ringSet;
+    private boolean coverSet;
+
+    /**
+     * @param look     the haze of the biome the camera is in, or null for none
+     * @param day      1 by day, 0 at night
+     * @param fogR     the game's fog colour, for hazes without a colour of their own
+     * @param seconds  time since the last call
+     */
+    public void ring(HazeSettings.Look look, float day, float fogR, float fogG, float fogB, float seconds) {
+        float wantStrength = 0f;
+        if (look != null) wantStrength = mix(look.nightStrength, look.strength, day);
+        float k = ringSet ? step(seconds, RING_SECONDS) : 1f;
+        if (look != null && wantStrength > 0f) {
+            float lighten = 0.12f + 0.13f * day;
+            float dr = look.dayColor < 0 ? fogR + (1f - fogR) * lighten : ((look.dayColor >> 16) & 255) / 255f;
+            float dg = look.dayColor < 0 ? fogG + (1f - fogG) * lighten : ((look.dayColor >> 8) & 255) / 255f;
+            float db = look.dayColor < 0 ? fogB + (1f - fogB) * lighten : (look.dayColor & 255) / 255f;
+            float nr = look.nightColor < 0 ? dr : ((look.nightColor >> 16) & 255) / 255f;
+            float ng = look.nightColor < 0 ? dg : ((look.nightColor >> 8) & 255) / 255f;
+            float nb = look.nightColor < 0 ? db : (look.nightColor & 255) / 255f;
+            // A ring that is not visible yet takes the new look at once and only fades in.
+            float kLook = strength <= 0.002f ? 1f : k;
+            r += (mix(nr, dr, day) - r) * kLook;
+            g += (mix(ng, dg, day) - g) * kLook;
+            b += (mix(nb, db, day) - b) * kLook;
+            bottom += (mix(look.nightBottom, look.bottom, day) - bottom) * kLook;
+            middle += (mix(look.nightMiddle, look.middle, day) - middle) * kLook;
+            top += (mix(look.nightTop, look.top, day) - top) * kLook;
+        }
+        strength += (wantStrength - strength) * k;
+        ringSet = true;
+    }
+
+    /** Moves the horizon cover towards the given angles. */
+    public void cover(float start, float end, float seconds) {
+        float k = coverSet ? step(seconds, COVER_SECONDS) : 1f;
+        coverStart += (start - coverStart) * k;
+        coverEnd += (end - coverEnd) * k;
+        coverSet = true;
+    }
+
+    /** Forget the current look (new world): the next values are taken at once. */
+    public void reset() {
+        ringSet = false;
+        coverSet = false;
+        strength = 0f;
+    }
+
+    /** The ring's angles in order, at least half a degree apart, within what can be drawn. */
+    public float[] ringAngles() {
+        float lo = clamp(bottom, -80f, 79f);
+        float mid = clamp(Math.max(middle, lo + 0.5f), -79.5f, 79.5f);
+        float hi = clamp(Math.max(top, mid + 0.5f), -79f, 80f);
+        return new float[] {lo, mid, hi};
+    }
+
+    private static float step(float seconds, float tau) {
+        if (seconds <= 0f) return 0f;
+        if (seconds > 5f) return 1f;
+        return 1f - (float) Math.exp(-seconds / tau);
+    }
+
+    private static float mix(float night, float day, float t) {
+        return night + (day - night) * t;
+    }
+
+    private static float clamp(float v, float lo, float hi) {
+        return v < lo ? lo : Math.min(v, hi);
+    }
+}

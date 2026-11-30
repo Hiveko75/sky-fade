@@ -7,7 +7,10 @@ import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
-/** Applies the mixins only with a Sodium version this jar was made for ({@link SodiumCheck}). */
+/**
+ * Applies the terrain mixins only with a Sodium version this jar was made for ({@link SodiumCheck}).
+ * The sky mixins (horizon cover and haze ring) do not touch Sodium and always apply.
+ */
 public class MixinPlugin implements IMixinConfigPlugin {
     @Override
     public void onLoad(String mixinPackage) {
@@ -20,6 +23,7 @@ public class MixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.endsWith(".SkyRendererMixin") || mixinClassName.endsWith(".FogRendererMixin")) return true;
         return SodiumCheck.matches();
     }
 

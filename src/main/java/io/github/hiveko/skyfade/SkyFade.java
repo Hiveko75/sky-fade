@@ -22,6 +22,11 @@ import org.slf4j.LoggerFactory;
  *
  * <p>The fade is paused ({@link #active()}) while an Iris shader pack is in use and while Voxy is
  * rendering; the terrain shader then does exactly what Sodium's does.
+ *
+ * <p>On Minecraft 26.3 the mod also draws two things into the sky itself (class SkyExtras): a cover
+ * below the horizon in the fog colour, which hides sun, moon and stars there, and a haze ring around
+ * the horizon whose colour, strength and height per biome come from resource packs. Those stay on
+ * with Voxy and are off with a shader pack.
  */
 public class SkyFade implements ClientModInitializer {
     public static final String MOD_ID = "sky-fade";
@@ -46,8 +51,21 @@ public class SkyFade implements ClientModInitializer {
             LOGGER.info("Sky Fade active (Sodium {}); it pauses while a shader pack is in use or Voxy is rendering",
                     SodiumCheck.installed());
         } else {
-            LOGGER.warn("Sky Fade off: made for Sodium {}, found {}", SodiumCheck.expected(), SodiumCheck.installed());
+            LOGGER.warn("Sky Fade's terrain fade is off: made for Sodium {}, found {}", SodiumCheck.expected(), SodiumCheck.installed());
         }
+    }
+
+    private static Boolean skyExtras;
+
+    /**
+     * True in the jars that also draw into the sky: the horizon cover and the haze ring
+     * (the class SkyExtras, so far only for Minecraft 26.3).
+     */
+    public static boolean skyExtras() {
+        if (skyExtras == null) {
+            skyExtras = SkyFade.class.getResource("/io/github/hiveko/skyfade/SkyExtras.class") != null;
+        }
+        return skyExtras;
     }
 
     /**

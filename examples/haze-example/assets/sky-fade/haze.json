@@ -1,0 +1,9 @@
+{
+  "default": { "strength": 1.0, "bottom": -30, "middle": -2, "top": 11, "night_top": 8 },
+  "biomes": {
+    "minecraft:plains": { "day_color": "#D5E8FF", "night_color": "#211E61" },
+    "minecraft:desert": { "day_color": "#FFEAAB", "night_color": "#352700", "top": 20 },
+    "minecraft:swamp": { "day_color": "#B8C7A3", "night_color": "#1A2418", "strength": 1.5, "top": 16 },
+    "minecraft:deep_dark": { "strength": 0 }
+  }
+}

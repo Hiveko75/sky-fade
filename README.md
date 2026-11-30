@@ -15,6 +15,51 @@ into one flat fog colour.
 
 Client-side Fabric mod for [Sodium](https://modrinth.com/mod/sodium).
 
+## Horizon cover and haze ring (Minecraft 26.3 only for now)
+
+The 26.3 jar also draws two things into the sky itself, right after the game's sun, moon and stars.
+Both are part of the sky the terrain fades into. They stay on with Voxy, are off while an Iris shader
+pack is in use (the shader pack draws its own sky), and do not need a matching Sodium version.
+
+**Horizon cover.** The sky from 1° below the horizon downwards is covered in the fog colour, with a
+soft edge that is solid from 8° below. Sun, moon and stars no longer show below the horizon. Under
+water the cover rises (solid up to 20° above the horizon, gone at 40°) and below the bottom of the
+world too (10° and 15°), so the sky does not shine through there. This is what Minecraft 26.4 does
+by itself.
+
+**Haze ring.** A soft band of colour around the horizon, per biome. Resource packs describe it in
+`assets/sky-fade/haze.json`; without such a file there is no ring.
+
+```json
+{
+  "default": { "strength": 0, "bottom": -6, "middle": 0, "top": 10 },
+  "biomes": {
+    "minecraft:plains": {
+      "day_color": "#D5E8FF", "night_color": "#211E61",
+      "strength": 1.0, "bottom": -30, "middle": -2, "top": 11,
+      "night_top": 8
+    },
+    "minecraft:desert": { "day_color": "#FFEAAB", "strength": 0.8, "top": 20 }
+  }
+}
+```
+
+- `bottom`, `middle`, `top`: degrees above the horizon (negative: below). The ring is clear at
+  `bottom`, strongest at `middle`, clear again at `top`.
+- `strength`: opacity at the middle. 0 = no ring, 1 = the middle is just solid; up to 4 makes the
+  solid part wider and the edges steeper.
+- `day_color`, `night_color`: `"#RRGGBB"`. Left out, the ring follows the game's fog colour, a little
+  lighter.
+- `night_strength`, `night_bottom`, `night_middle`, `night_top`: the same for the night; left out, the
+  day value is used. Day and night blend with the height of the sun.
+- Anything a biome leaves out comes from `"default"`. A biome that is not listed gets the defaults
+  (strength 0 unless the pack says otherwise).
+- With several packs, a higher pack's `"default"` values replace lower ones one by one, and a biome
+  entry replaces the lower pack's entry for that biome as a whole.
+- When the camera enters another biome, colour, strength and height glide to the new values over a
+  few seconds.
+- The file is read again after a resource reload (F3+T or changing packs).
+
 ## Settings
 
 **Fade width** (Mod Menu → Sky Fade → Configure, or `fade_width` in `config/sky-fade.properties`): how
@@ -25,6 +70,9 @@ A wider fade hides the edge more softly. The width is built into Sodium's terrai
 reloads the resources once when it changed. On Minecraft 1.21.1 (one fog for everything) a width can
 only make the fog start earlier, never later, so water and lava fog stay as they are. Mod Menu is
 optional.
+
+**Horizon cover** and **Haze ring** (same screen, or `horizon_cover` and `haze_ring` in the same file,
+`true`/`false`; 26.3 jar only): switch the two off or on. They count at once.
 
 ## Supported versions
 

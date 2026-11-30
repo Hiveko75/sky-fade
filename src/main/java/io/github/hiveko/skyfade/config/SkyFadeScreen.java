@@ -12,7 +12,8 @@ import net.minecraft.network.chat.Component;
 /**
  * Sky Fade's settings screen (Mod Menu → Sky Fade → Configure), made of Minecraft's own widgets: the fade
  * width slider and Done. When the width changed, Done saves it and reloads resources, so Sodium's terrain
- * shader is made again with the new width.
+ * shader is made again with the new width. In the jars that draw into the sky there are also two
+ * buttons, for the horizon cover and the haze ring; those are saved and count at once.
  */
 public class SkyFadeScreen extends Screen {
     private static final int MAX_STEPS = SkyFadeConfig.MAX_BLOCKS / SkyFadeConfig.STEP_BLOCKS;
@@ -40,6 +41,18 @@ public class SkyFadeScreen extends Screen {
                         + "Game default: a tenth of the render distance (4 to 64 blocks). Otherwise half a chunk to 4 chunks. "
                         + "A wider fade hides the edge more softly. Done reloads the resources once to apply a change."),
                 this.font).setMaxWidth(w).setCentered(true));
+        if (io.github.hiveko.skyfade.SkyFade.skyExtras()) {
+            int half = (w - 6) / 2;
+            int by = this.height - 64;
+            addRenderableWidget(Button.builder(coverLabel(), b -> {
+                SkyFadeConfig.setHorizonCover(!SkyFadeConfig.horizonCover());
+                b.setMessage(coverLabel());
+            }).bounds(x, by, half, 20).build());
+            addRenderableWidget(Button.builder(ringLabel(), b -> {
+                SkyFadeConfig.setHazeRing(!SkyFadeConfig.hazeRing());
+                b.setMessage(ringLabel());
+            }).bounds(x + half + 6, by, half, 20).build());
+        }
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
                 .bounds((this.width - 200) / 2, this.height - 36, 200, 20).build());
     }
@@ -53,6 +66,16 @@ public class SkyFadeScreen extends Screen {
             SkyFadeConfig.setFadeWidth(after);
             mc.reloadResourcePacks();
         }
+    }
+
+    /** Hides sun, moon and stars below the horizon. */
+    private static Component coverLabel() {
+        return Component.literal("Horizon cover: " + (SkyFadeConfig.horizonCover() ? "On" : "Off"));
+    }
+
+    /** The haze band around the horizon, from resource packs. */
+    private static Component ringLabel() {
+        return Component.literal("Haze ring: " + (SkyFadeConfig.hazeRing() ? "On" : "Off"));
     }
 
     private static Component label(int steps) {

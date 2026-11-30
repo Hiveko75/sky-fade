@@ -6,9 +6,11 @@
   "plugin": "io.github.hiveko.skyfade.MixinPlugin",
   "client": [
     "DefaultChunkRendererMixin",
+    "FogRendererMixin",
     "LevelRendererMixin",
     "ShaderChunkRendererMixin",
-    "ShaderManagerConfigsMixin"
+    "ShaderManagerConfigsMixin",
+    "SkyRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
