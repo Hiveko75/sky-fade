@@ -24,6 +24,8 @@ All jars:
 
 - **Sodium fog occlusion** (on by default): keeps Sodium's "Use Fog Occlusion" off while the game runs, so chunks
   behind close biome fog are still drawn.
+- The settings screen's texts come from language files (`assets/sky-fade/lang`), so resource packs can translate
+  them; English and Hungarian are built in. On/off values use the game's own words.
 - New mod icon.
 
 ## 0.3.0

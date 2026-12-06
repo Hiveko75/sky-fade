@@ -39,7 +39,7 @@ public class SkyFadeScreen extends Screen {
         int y = this.height / 6;
         addRenderableWidget(new StringWidget(x, y, w, 9, this.title, this.font));
         addRenderableWidget(new WidthSlider(x, y + 20, w));
-        addRenderableWidget(new MultiLineTextWidget(x, y + 48, Component.literal(
+        addRenderableWidget(new MultiLineTextWidget(x, y + 48, tr("fade_width.help",
                 "How far before the edge of your render distance the terrain starts fading into the sky. "
                         + "Game default: a tenth of the render distance (4 to 64 blocks). Otherwise half a chunk to 4 chunks. "
                         + "A wider fade hides the edge more softly. Done reloads the resources once to apply a change."),
@@ -57,7 +57,7 @@ public class SkyFadeScreen extends Screen {
             }).bounds(x + half + 6, by, half, 20).build());
             if (ATMOSPHERICS) {
                 ringButton.active = false;
-                ringButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                ringButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tr("tooltip.haze_ring_atmospherics",
                         "Atmospherics draws its own haze ring. Sky Fade's ring is used when Atmospherics is switched off.")));
             }
             addRenderableWidget(Button.builder(blendLabel(), b -> {
@@ -86,7 +86,7 @@ public class SkyFadeScreen extends Screen {
             }).bounds(x + ow + 6, oy, ow, 20).build());
             if (ATMOSPHERICS) {
                 voxyButton.active = false;
-                voxyButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal(
+                voxyButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tr("tooltip.voxy_atmospherics",
                         "With Atmospherics installed, Voxy's distant terrain is left to Atmospherics.")));
             }
         }
@@ -107,9 +107,17 @@ public class SkyFadeScreen extends Screen {
         if (reload) mc.reloadResourcePacks();
     }
 
+    /**
+     * A text from the language files (assets/sky-fade/lang), with the English text as fallback, so the screen
+     * also reads right when the mod's language files are not loaded (no Fabric resource loader).
+     */
+    private static Component tr(String key, String english, Object... args) {
+        return Component.translatableWithFallback("sky-fade." + key, english, args);
+    }
+
     /** Hides sun, moon and stars below the horizon. */
     private static Component coverLabel() {
-        return Component.literal("Horizon cover: " + (SkyFadeConfig.horizonCover() ? "On" : "Off"));
+        return CommonComponents.optionStatus(tr("option.horizon_cover", "Horizon cover"), SkyFadeConfig.horizonCover());
     }
 
     /** Atmospherics draws its own haze ring and handles Voxy; those settings do nothing then. */
@@ -117,44 +125,55 @@ public class SkyFadeScreen extends Screen {
 
     /** The haze band around the horizon, from resource packs. */
     private static Component ringLabel() {
-        if (ATMOSPHERICS) return Component.literal("Haze ring: Atmospherics");
-        return Component.literal("Haze ring: " + (SkyFadeConfig.hazeRing() ? "On" : "Off"));
+        Component name = tr("option.haze_ring", "Haze ring");
+        if (ATMOSPHERICS) return CommonComponents.optionNameValue(name, Component.literal("Atmospherics"));
+        return CommonComponents.optionStatus(name, SkyFadeConfig.hazeRing());
     }
 
     /** The last tenth of thick normal fog fades into the sky; only with the horizon cover. */
     private static Component blendLabel() {
-        return Component.literal("Thick fog fades into the sky: " + (SkyFadeConfig.thickFogBlend() ? "On" : "Off")
-                + (SkyFadeConfig.thickFogBlend() && !SkyFadeConfig.horizonCover() ? " (needs Horizon cover)" : ""));
+        Component name = tr("option.thick_fog_blend", "Thick fog fades into the sky");
+        if (SkyFadeConfig.thickFogBlend() && !SkyFadeConfig.horizonCover()) {
+            return CommonComponents.optionNameValue(name, tr("value.on_needs_cover", "ON (needs Horizon cover)"));
+        }
+        return CommonComponents.optionStatus(name, SkyFadeConfig.thickFogBlend());
     }
 
     /** Shown only with Distant Horizons: biome fog on the real terrain and on its distant terrain. */
     private static Component dhLabel() {
-        return Component.literal("Biome fog with DH: " + (SkyFadeConfig.dhBiomeFog() ? "On" : "Off"));
+        return CommonComponents.optionStatus(tr("option.dh_biome_fog", "Biome fog with DH"), SkyFadeConfig.dhBiomeFog());
     }
 
     /** Sodium's Use Fog Occlusion is kept off while this is on. */
     private static Component occlusionLabel() {
-        return Component.literal("Sodium fog occlusion: " + (SkyFadeConfig.sodiumFogOcclusionOff() ? "Kept off" : "Not touched"));
+        return CommonComponents.optionNameValue(tr("option.sodium_fog_occlusion", "Sodium fog occlusion"),
+                SkyFadeConfig.sodiumFogOcclusionOff() ? tr("value.kept_off", "Kept off") : tr("value.not_touched", "Not touched"));
     }
 
     /** Voxy keeps drawing its distant terrain when the fog ends inside the render distance. */
     private static Component voxyLabel() {
-        if (ATMOSPHERICS) return Component.literal("Voxy terrain in close fog: Atmospherics");
-        return Component.literal("Voxy terrain in close fog: " + (SkyFadeConfig.voxyKeepTerrain() ? "Shown" : "Voxy decides"));
+        Component name = tr("option.voxy_terrain", "Voxy terrain in close fog");
+        if (ATMOSPHERICS) return CommonComponents.optionNameValue(name, Component.literal("Atmospherics"));
+        return CommonComponents.optionNameValue(name,
+                SkyFadeConfig.voxyKeepTerrain() ? tr("value.shown", "Shown") : tr("value.voxy_decides", "Voxy decides"));
     }
 
     private static Component label(int steps) {
-        if (steps == 0) return Component.literal("Fade width: Game default");
+        Component name = tr("option.fade_width", "Fade width");
+        if (steps == 0) return CommonComponents.optionNameValue(name, tr("value.game_default", "Game default"));
         int blocks = steps * SkyFadeConfig.STEP_BLOCKS;
         String chunks = steps % 2 == 0 ? String.valueOf(steps / 2) : (steps / 2) + ".5";
-        return Component.literal("Fade width: " + chunks + (steps == 2 ? " chunk" : " chunks") + " (" + blocks + " blocks)");
+        return CommonComponents.optionNameValue(name, steps == 2
+                ? tr("value.chunk", "%s chunk (%s blocks)", chunks, blocks)
+                : tr("value.chunks", "%s chunks (%s blocks)", chunks, blocks));
     }
 
     /** In 5 % steps: the thickest the biome fog may get on Distant Horizons' terrain. */
     private static final int DH_MAX_STEPS = 20;
 
     private static Component dhMaxLabel(int steps) {
-        return Component.literal("Thickest on distant terrain: " + (steps * 100 / DH_MAX_STEPS) + "%");
+        return CommonComponents.optionNameValue(tr("option.dh_biome_fog_max", "Thickest on distant terrain"),
+                Component.literal((steps * 100 / DH_MAX_STEPS) + "%"));
     }
 
     /** Saved when the slider is let go of or moved; counts at once. */

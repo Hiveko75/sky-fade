@@ -132,6 +132,9 @@ landscape stays visible. It only affects Distant Horizons' terrain; where the bi
 thicker than that at the edge of the render distance, the distant terrain behind it is clearer than
 the real terrain in front of it.
 
+**Languages:** the settings screen is in English and Hungarian; its texts are in `assets/sky-fade/lang`, so a
+resource pack can add other languages.
+
 ## Supported versions
 
 One jar per Minecraft version; each works with these Sodium versions (pre-releases in between included):

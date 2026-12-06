@@ -1,0 +1,21 @@
+{
+  "sky-fade.option.fade_width": "Fade width",
+  "sky-fade.value.game_default": "Game default",
+  "sky-fade.value.chunk": "%s chunk (%s blocks)",
+  "sky-fade.value.chunks": "%s chunks (%s blocks)",
+  "sky-fade.fade_width.help": "How far before the edge of your render distance the terrain starts fading into the sky. Game default: a tenth of the render distance (4 to 64 blocks). Otherwise half a chunk to 4 chunks. A wider fade hides the edge more softly. Done reloads the resources once to apply a change.",
+  "sky-fade.option.horizon_cover": "Horizon cover",
+  "sky-fade.option.haze_ring": "Haze ring",
+  "sky-fade.option.thick_fog_blend": "Thick fog fades into the sky",
+  "sky-fade.value.on_needs_cover": "ON (needs Horizon cover)",
+  "sky-fade.option.dh_biome_fog": "Biome fog with DH",
+  "sky-fade.option.dh_biome_fog_max": "Thickest on distant terrain",
+  "sky-fade.option.sodium_fog_occlusion": "Sodium fog occlusion",
+  "sky-fade.value.kept_off": "Kept off",
+  "sky-fade.value.not_touched": "Not touched",
+  "sky-fade.option.voxy_terrain": "Voxy terrain in close fog",
+  "sky-fade.value.shown": "Shown",
+  "sky-fade.value.voxy_decides": "Voxy decides",
+  "sky-fade.tooltip.haze_ring_atmospherics": "Atmospherics draws its own haze ring. Sky Fade's ring is used when Atmospherics is switched off.",
+  "sky-fade.tooltip.voxy_atmospherics": "With Atmospherics installed, Voxy's distant terrain is left to Atmospherics."
+}
