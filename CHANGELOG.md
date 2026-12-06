@@ -1,0 +1,42 @@
+# Changelog
+
+## 0.4.0
+
+New in the jar for Minecraft 26.3 (the other jars work as in 0.3.0, plus the Sodium fog occlusion setting):
+
+- **Horizon cover:** the sky below the horizon is covered in the fog colour, so the terrain edge has something
+  to fade into there (also under water and below the world).
+- **Haze ring:** a band of haze at the horizon, per biome, read from resource packs (`assets/sky-fade/haze.json`):
+  colours for day and night, twilight, violet, rain and thunder, strength and height. An example pack is in
+  `examples/`.
+- **Thick fog fades into the sky** (on by default): the last tenth of the normal fog fades into the sky instead
+  of the flat fog colour, as in Minecraft 26.4.
+- **Voxy terrain in close fog** (on by default, Voxy 0.2.20): Voxy keeps drawing its distant terrain when the
+  normal fog ends inside the render distance.
+- **Distant Horizons:** its fog colour follows the haze ring; "Biome fog with DH" (off by default) puts the normal
+  fog back on the real terrain and carries it on into Distant Horizons' terrain, with a slider for how thick it
+  may get there.
+- **With Atmospherics:** while Atmospherics is installed and switched on, Sky Fade only fades the terrain into the
+  sky (with the horizon cover), and only while Voxy is off. The haze ring and Voxy's distant terrain are left to
+  Atmospherics.
+
+All jars:
+
+- **Sodium fog occlusion** (on by default): keeps Sodium's "Use Fog Occlusion" off while the game runs, so chunks
+  behind close biome fog are still drawn.
+- New mod icon.
+
+## 0.3.0
+
+- Fade width from half a chunk to 4 chunks.
+- No stars in the fade.
+
+## 0.2.0
+
+- Fade width setting (Mod Menu, `config/sky-fade.properties`).
+- Jars for Minecraft 26.2, 26.1.2, 1.21.11 and 1.21.1 (Sodium 0.8.12 to 0.9.3).
+- The fade pauses while Voxy is rendering.
+
+## 0.1.0
+
+First version, for Minecraft 26.3: terrain at the edge of the render distance fades into the sky behind it.
