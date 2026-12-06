@@ -101,11 +101,14 @@ terrain shader, so Done reloads the resources once when it changed.
 
 **Clouds show through the fade** (same screen, or `clouds_through_fade`; 26.3 jar only, on by default): the game
 draws the terrain before the clouds, and terrain hides the clouds behind it, also where it has already faded into the
-sky. Faded trees and hills then stand as cloudless shapes in front of the clouds. With this on, a growing share of the
-fading pixels is not drawn at all (none where the fade starts, all where it is complete), in a fixed fine pattern, so
-the clouds drawn afterwards fill them in and the clouds run on behind the fading terrain. It works with any clouds
-(the game's own, Better Clouds). The pattern can be seen as a fine grain in the fading band at low resolutions. It
-adds a `discard` to Sodium's terrain shader, which can cost a little speed. It is part of the terrain shader, so Done
+sky. Faded trees and hills then stand as cloudless shapes in front of the clouds. With this on, pixels in the
+far half of the fade are not drawn at all (none at the middle of the fade, all at its end), in a fixed fine pattern, so
+the clouds drawn afterwards fill them in and the clouds run on behind the fading terrain. The pixels that are drawn
+there keep half of the terrain colour, so the terrain fades as fast as with the option off. It works with any clouds
+(the game's own, Better Clouds). Water, glass and ice are left as they are while the game's Improved Transparency is
+on: they still fade into the sky, but the clouds do not show through them. The pattern can be seen as a fine grain in
+the far half of the fade at low resolutions. It adds a `discard` to Sodium's terrain shader, which can cost a little
+speed. It is part of the terrain shader, so Done
 reloads the resources once when it changed.
 
 **Sodium fog occlusion** (same screen, or `sodium_fog_occlusion_off`; all jars, on by default): keeps

@@ -61,9 +61,9 @@ public final class ShaderPatch {
             "    c = min(c, texelFetch(" + SAMPLER + ", clamp(p - ivec2(0, d), ivec2(0), sf_max), 0).rgb);",
             "    return c;",
             "}",
-            "// Sky Fade: a fixed pattern of values from 0 to 1 over the screen (interleaved gradient noise). A fading",
-            "// pixel is left out when the fade is stronger than the value there, so what is drawn behind the terrain",
-            "// later (clouds) shows through the faded part.",
+            "// Sky Fade: a fixed pattern of values from 0 to 1 over the screen (interleaved gradient noise). In the far",
+            "// half of the fade a pixel is left out when the fade there is past the value, so what is drawn behind the",
+            "// terrain later (clouds) shows through.",
             "float sf_pattern(vec2 p) {",
             "    return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));",
             "}",
@@ -120,12 +120,13 @@ public final class ShaderPatch {
                 in + "    float sf_edge = linear_fog_value(" + distance + ".x, " + start(renderFog + ".x", renderFog + ".y", false) + ", " + renderFog + ".y);",
                 thick(in, distance, environmentFog),
                 in + "    if (sf_edge > 0.0) {",
-                through(in, fogColor),
+                in + "        float sf_mix = sf_edge * " + fogColor + ".a;",
+                through(in),
                 in + "        vec3 sf_sky = sf_skyAt(ivec2(gl_FragCoord.xy));",
                 "#ifdef OIT_ACCUMULATE",
                 in + "        sf_sky *= " + color + ".a;",
                 "#endif",
-                in + "        sf_color.rgb = mix(sf_color.rgb, sf_sky, sf_edge * " + fogColor + ".a);",
+                in + "        sf_color.rgb = mix(sf_color.rgb, sf_sky, sf_mix);",
                 in + "    }",
                 "#endif",
                 in + "    " + set + "sf_color;",
@@ -158,12 +159,23 @@ public final class ShaderPatch {
     /**
      * Clouds show through the fade ({@link SkyFadeConfig#cloudsThroughFadeActive()}): the terrain is drawn before
      * the clouds and hides them, also where it has faded into the sky, so faded trees and hills stand as cloudless
-     * shapes in front of the clouds. With this on, a growing share of the fading pixels is not drawn at all (none
-     * where the fade starts, all where it is complete), so the clouds drawn afterwards fill them in.
+     * shapes in front of the clouds. With this on, pixels are left out in the far half of the fade: none at the
+     * middle, all at the end, so the clouds drawn afterwards fill them in. The pixels that stay keep half of the
+     * terrain colour there. Counted over a few pixels, the share of terrain is then the same as without the option
+     * (1 - fade): left out pixels take 2 * fade - 1, the rest shows the terrain at one half.
+     *
+     * <p>Not in the game's Improved Transparency passes (water, glass, ice with that setting on). Those draw a
+     * surface several times: first only how much it covers, then its colour. Only the colour pass comes through
+     * this code, so a pixel left out here would still count as covered and end up black.
      */
-    private static String through(String in, String fogColor) {
+    private static String through(String in) {
         if (!SkyFadeConfig.cloudsThroughFadeActive()) return in + "        // Sky Fade: clouds show through the fade: off";
-        return in + "        if (sf_edge * " + fogColor + ".a > sf_pattern(gl_FragCoord.xy)) discard; // clouds show through";
+        return String.join("\n",
+                "#if !defined(OIT) && !defined(OIT_ACCUMULATE)",
+                in + "        // Sky Fade: clouds show through the far half of the fade",
+                in + "        if (2.0 * sf_mix - 1.0 > sf_pattern(gl_FragCoord.xy)) discard;",
+                in + "        sf_mix = min(sf_mix, 0.5);",
+                "#endif");
     }
 
     /** Where the fade starts: the game's own start, or the set width before the end. */

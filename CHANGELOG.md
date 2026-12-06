@@ -17,9 +17,9 @@ New in the jar for Minecraft 26.3 (the other jars work as in 0.3.0, plus the Sod
   fog back on the real terrain and carries it on into Distant Horizons' terrain, with a slider for how thick it
   may get there.
 - **Clouds show through the fade** (on by default): the terrain is drawn before the clouds and hides them, also where
-  it has already faded into the sky, so faded trees and hills stood as cloudless shapes in front of the clouds. Now a
-  growing share of the fading pixels is left out, so the clouds behind fill them in. Works with any clouds (the
-  game's, Better Clouds).
+  it has already faded into the sky, so faded trees and hills stood as cloudless shapes in front of the clouds. Now, in
+  the far half of the fade, a growing share of the pixels is left out, so the clouds behind fill them in. Works with
+  any clouds (the game's, Better Clouds). Water, glass and ice are not changed while Improved Transparency is on.
 - **With Atmospherics:** while Atmospherics is installed and switched on, Sky Fade only fades the terrain into the
   sky (with the horizon cover), and only while Voxy is off. The haze ring and Voxy's distant terrain are left to
   Atmospherics.
