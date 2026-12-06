@@ -33,7 +33,8 @@ public final class HazeState {
      * As above, and the whole ring turned towards {@code violetColor} (-1 for none) by {@code violet}
      * (0 to 1; it is fully that colour from about three quarters on). {@code rain} (0 to 1) turns the ring
      * towards the look's rain colour and holds the violet back;
-     * {@code thunder} (0 to 1) then turns it towards the thunder colour.
+     * {@code thunder} (0 to 1) then turns it towards the thunder colour. By night the result is darkened
+     * by the look's weather night darkening while it rains or thunders.
      */
     public void ring(HazeSettings.Look look, float day, float fogR, float fogG, float fogB, float seconds,
                      int violetColor, float violet, float rain, float thunder) {
@@ -62,6 +63,14 @@ public final class HazeState {
                 wr += (((look.thunderColor >> 16) & 255) / 255f - wr) * thunder;
                 wg += (((look.thunderColor >> 8) & 255) / 255f - wg) * thunder;
                 wb += ((look.thunderColor & 255) / 255f - wb) * thunder;
+            }
+            // By night the weather colours are darkened; it is fully on from a tenth of the rain on.
+            float wet = Math.max(rain, thunder);
+            if (look.weatherNightDarkening > 0f && wet > 0f) {
+                float keep = 1f - (1f - clamp(day, 0f, 1f)) * look.weatherNightDarkening * Math.min(1f, wet * 10f);
+                wr *= keep;
+                wg *= keep;
+                wb *= keep;
             }
             if (violetColor >= 0 && violet > 0f) {
                 float v = clamp(violet * (1f - rain) * 1.35f, 0f, 1f);

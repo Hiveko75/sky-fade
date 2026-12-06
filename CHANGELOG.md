@@ -7,8 +7,8 @@ New in the jar for Minecraft 26.3 (the other jars work as in 0.3.0, plus the Sod
 - **Horizon cover:** the sky below the horizon is covered in the fog colour, so the terrain edge has something
   to fade into there (also under water and below the world).
 - **Haze ring:** a band of haze at the horizon, per biome, read from resource packs (`assets/sky-fade/haze.json`):
-  colours for day and night, twilight, violet, rain and thunder, strength and height. An example pack is in
-  `examples/`.
+  colours for day and night, twilight, violet, rain and thunder (with a darkening for rainy nights), strength and
+  height. An example pack is in `examples/`.
 - **Thick fog fades into the sky** (on by default): the last tenth of the normal fog fades into the sky instead
   of the flat fog colour, as in Minecraft 26.4.
 - **Voxy terrain in close fog** (on by default, Voxy 0.2.20): Voxy keeps drawing its distant terrain when the

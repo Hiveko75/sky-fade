@@ -29,7 +29,9 @@ import io.github.hiveko.skyfade.SkyFade;
  * middle: 0 means no ring, 1 a middle that is just solid; up to 4 makes the solid part wider and the
  * edges steeper. A colour that is left out follows the game's fog colour, a little
  * lighter. {@code rain_color}: the colour the ring turns towards while it rains (left out: rain
- * changes nothing); {@code thunder_color} the same for a thunderstorm, on top of the rain colour. Every {@code night_} value that is left out takes the day value. Anything a biome leaves out
+ * changes nothing); {@code thunder_color} the same for a thunderstorm, on top of the rain colour;
+ * {@code weather_night_darkening} (0 to 1): by night, the ring is darkened by this share while it rains
+ * or thunders, so a light rain colour does not glow in the dark (left out: 0). Every {@code night_} value that is left out takes the day value. Anything a biome leaves out
  * comes from {@code "default"}, and what that leaves out from the values above.
  *
  * <p>Three optional entries next to {@code "default"} and {@code "biomes"} apply to every biome. Times
@@ -58,6 +60,8 @@ public final class HazeSettings {
         public int rainColor = -1;
         /** The colour the ring turns towards in a thunderstorm; -1 for none. */
         public int thunderColor = -1;
+        /** By night, the share the ring is darkened by while it rains or thunders (0 to 1). */
+        public float weatherNightDarkening = 0f;
         public float strength = Float.NaN, bottom = Float.NaN, middle = Float.NaN, top = Float.NaN;
         public float nightStrength = Float.NaN, nightBottom = Float.NaN, nightMiddle = Float.NaN, nightTop = Float.NaN;
     }
@@ -65,7 +69,7 @@ public final class HazeSettings {
     /** The highest strength: above 1 the ring is solid over a wider part of the band. */
     public static final float MAX_STRENGTH = 4f;
 
-    private static final String[] KEYS = {"day_color", "night_color", "rain_color", "thunder_color", "strength", "bottom", "middle", "top",
+    private static final String[] KEYS = {"day_color", "night_color", "rain_color", "thunder_color", "weather_night_darkening", "strength", "bottom", "middle", "top",
             "night_strength", "night_bottom", "night_middle", "night_top"};
 
     /** A colour the ring turns towards during two time windows (around sunset and around sunrise). */
@@ -205,6 +209,7 @@ public final class HazeSettings {
         look.nightColor = color(own, "night_color");
         look.rainColor = color(own, "rain_color");
         look.thunderColor = color(own, "thunder_color");
+        look.weatherNightDarkening = clamp(number(own, "weather_night_darkening", 0f), 0f, 1f);
         look.strength = clamp(number(own, "strength", 0f), 0f, MAX_STRENGTH);
         look.bottom = number(own, "bottom", -6f);
         look.middle = number(own, "middle", 0f);
