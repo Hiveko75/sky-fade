@@ -16,6 +16,10 @@ New in the jar for Minecraft 26.3 (the other jars work as in 0.3.0, plus the Sod
 - **Distant Horizons:** its fog colour follows the haze ring; "Biome fog with DH" (off by default) puts the normal
   fog back on the real terrain and carries it on into Distant Horizons' terrain, with a slider for how thick it
   may get there.
+- **Far clouds fade in thick fog** (on by default): the game fades its clouds only at the end of the cloud distance,
+  so in thick fog they stay sharp down to the horizon while the terrain is long gone. Now the far half of the clouds
+  fades out as the normal fog gets thick (nothing while it ends 512 blocks away or more, fully within 256 blocks).
+  The game's own clouds only; also with Voxy and with Atmospherics.
 - **With Atmospherics:** while Atmospherics is installed and switched on, Sky Fade only fades the terrain into the
   sky (with the horizon cover), and only while Voxy is off. The haze ring and Voxy's distant terrain are left to
   Atmospherics.

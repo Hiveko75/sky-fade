@@ -49,6 +49,8 @@ public final class SkyFadeConfig {
     private static boolean dhFogFollowsRing = true;
     private static boolean dhBiomeFog = false;
     private static float dhBiomeFogMax = 1f;
+    private static boolean cloudFade = true;
+    private static float cloudFadeStart = 0.5f;
 
     private SkyFadeConfig() {}
 
@@ -156,6 +158,27 @@ public final class SkyFadeConfig {
         save();
     }
 
+    /**
+     * Far clouds fade out in thick fog (26.3 jar; part of the game's cloud shader, so a change needs a resource
+     * reload).
+     */
+    public static boolean cloudFade() {
+        if (fadeWidth < 0) load();
+        return cloudFade;
+    }
+
+    public static void setCloudFade(boolean on) {
+        if (fadeWidth < 0) load();
+        cloudFade = on;
+        save();
+    }
+
+    /** Where that fade starts, as a part of the cloud distance (0 to 0.95; 0.5 = the far half). */
+    public static float cloudFadeStart() {
+        if (fadeWidth < 0) load();
+        return cloudFadeStart;
+    }
+
     private static Path file() {
         return FabricLoader.getInstance().getConfigDir().resolve(FILE);
     }
@@ -174,6 +197,12 @@ public final class SkyFadeConfig {
             sodiumFogOcclusionOff = !"false".equalsIgnoreCase(props.getProperty("sodium_fog_occlusion_off", "true").trim());
             dhFogFollowsRing = !"false".equalsIgnoreCase(props.getProperty("dh_fog_follows_ring", "true").trim());
             dhBiomeFog = "true".equalsIgnoreCase(props.getProperty("dh_biome_fog", "false").trim());
+            cloudFade = !"false".equalsIgnoreCase(props.getProperty("cloud_fade", "true").trim());
+            try {
+                cloudFadeStart = Math.max(0f, Math.min(0.95f, Float.parseFloat(props.getProperty("cloud_fade_start", "0.5").trim())));
+            } catch (NumberFormatException e) {
+                cloudFadeStart = 0.5f;
+            }
             try {
                 dhBiomeFogMax = Math.max(0f, Math.min(1f, Float.parseFloat(props.getProperty("dh_biome_fog_max", "1").trim())));
             } catch (NumberFormatException e) {
@@ -197,10 +226,12 @@ public final class SkyFadeConfig {
         props.setProperty("dh_fog_follows_ring", Boolean.toString(dhFogFollowsRing));
         props.setProperty("dh_biome_fog", Boolean.toString(dhBiomeFog));
         props.setProperty("dh_biome_fog_max", Float.toString(dhBiomeFogMax));
+        props.setProperty("cloud_fade", Boolean.toString(cloudFade));
+        props.setProperty("cloud_fade_start", Float.toString(cloudFadeStart));
         try {
             Files.createDirectories(file.getParent());
             try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-                props.store(writer, "Sky Fade. fade_width: blocks before the edge of the render distance where the fade into the sky starts (0 = the game's own: a tenth of the render distance, 4 to 64 blocks; at most 64). horizon_cover: hide sun, moon and stars below the horizon. haze_ring: the haze band from resource packs (assets/sky-fade/haze.json). thick_fog_blend: the last tenth of thick normal fog fades into the sky (needs horizon_cover). voxy_keep_distant_terrain: Voxy draws its distant terrain also when the fog ends inside the render distance. sodium_fog_occlusion_off: keep Sodium's Use Fog Occlusion switched off. dh_fog_follows_ring: Distant Horizons' fog colour follows the haze ring. dh_biome_fog: biome fog on the real terrain and on Distant Horizons' terrain (dh_biome_fog_max: its strongest there, 0 to 1)");
+                props.store(writer, "Sky Fade. fade_width: blocks before the edge of the render distance where the fade into the sky starts (0 = the game's own: a tenth of the render distance, 4 to 64 blocks; at most 64). horizon_cover: hide sun, moon and stars below the horizon. haze_ring: the haze band from resource packs (assets/sky-fade/haze.json). thick_fog_blend: the last tenth of thick normal fog fades into the sky (needs horizon_cover). voxy_keep_distant_terrain: Voxy draws its distant terrain also when the fog ends inside the render distance. sodium_fog_occlusion_off: keep Sodium's Use Fog Occlusion switched off. dh_fog_follows_ring: Distant Horizons' fog colour follows the haze ring. dh_biome_fog: biome fog on the real terrain and on Distant Horizons' terrain (dh_biome_fog_max: its strongest there, 0 to 1). cloud_fade: far clouds fade out in thick fog (cloud_fade_start: where the fade starts, as a part of the cloud distance, 0 to 0.95; reload resources after a change)");
             }
         } catch (IOException e) {
             SkyFade.LOGGER.warn("Could not save {} ({})", file, e.toString());

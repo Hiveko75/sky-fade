@@ -21,6 +21,7 @@ public class SkyFadeScreen extends Screen {
     private final Screen parent;
     private final int before;
     private final boolean blendBefore;
+    private final boolean cloudBefore;
     /** Fade width in half chunks (8 blocks each); 0 = game default. */
     private int steps;
 
@@ -29,6 +30,7 @@ public class SkyFadeScreen extends Screen {
         this.parent = parent;
         this.before = SkyFadeConfig.fadeWidth();
         this.blendBefore = SkyFadeConfig.thickFogBlendActive();
+        this.cloudBefore = SkyFadeConfig.cloudFade();
         this.steps = Math.min(MAX_STEPS, (before + SkyFadeConfig.STEP_BLOCKS / 2) / SkyFadeConfig.STEP_BLOCKS);
     }
 
@@ -74,6 +76,13 @@ public class SkyFadeScreen extends Screen {
             }).bounds(x, oy - 24, (w - 6) / 2, 20).build());
             addRenderableWidget(new DhMaxSlider(x + (w - 6) / 2 + 6, oy - 24, (w - 6) / 2));
         }
+        if (extras) {
+            boolean dhRow = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("distanthorizons");
+            addRenderableWidget(Button.builder(cloudLabel(), b -> {
+                SkyFadeConfig.setCloudFade(!SkyFadeConfig.cloudFade());
+                b.setMessage(cloudLabel());
+            }).bounds(x, oy - (dhRow ? 48 : 24), w, 20).build());
+        }
         int ow = extras ? (w - 6) / 2 : w;
         addRenderableWidget(Button.builder(occlusionLabel(), b -> {
             SkyFadeConfig.setSodiumFogOcclusionOff(!SkyFadeConfig.sodiumFogOcclusionOff());
@@ -99,7 +108,7 @@ public class SkyFadeScreen extends Screen {
         int after = steps * SkyFadeConfig.STEP_BLOCKS;
         Minecraft mc = Minecraft.getInstance();
         ScreenSwitch.open(parent);
-        boolean reload = SkyFadeConfig.thickFogBlendActive() != blendBefore;
+        boolean reload = SkyFadeConfig.thickFogBlendActive() != blendBefore || SkyFadeConfig.cloudFade() != cloudBefore;
         if (after != before) {
             SkyFadeConfig.setFadeWidth(after);
             reload = true;
@@ -137,6 +146,11 @@ public class SkyFadeScreen extends Screen {
             return CommonComponents.optionNameValue(name, tr("value.on_needs_cover", "ON (needs Horizon cover)"));
         }
         return CommonComponents.optionStatus(name, SkyFadeConfig.thickFogBlend());
+    }
+
+    /** Far clouds fade out when the normal fog is thick; part of the cloud shader, so Done reloads the resources. */
+    private static Component cloudLabel() {
+        return CommonComponents.optionStatus(tr("option.cloud_fade", "Far clouds fade in thick fog"), SkyFadeConfig.cloudFade());
     }
 
     /** Shown only with Distant Horizons: biome fog on the real terrain and on its distant terrain. */
