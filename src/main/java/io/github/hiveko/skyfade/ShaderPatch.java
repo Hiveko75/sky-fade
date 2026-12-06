@@ -61,6 +61,12 @@ public final class ShaderPatch {
             "    c = min(c, texelFetch(" + SAMPLER + ", clamp(p - ivec2(0, d), ivec2(0), sf_max), 0).rgb);",
             "    return c;",
             "}",
+            "// Sky Fade: a fixed pattern of values from 0 to 1 over the screen (interleaved gradient noise). A fading",
+            "// pixel is left out when the fade is stronger than the value there, so what is drawn behind the terrain",
+            "// later (clouds) shows through the faded part.",
+            "float sf_pattern(vec2 p) {",
+            "    return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));",
+            "}",
             "");
 
     private static boolean warned;
@@ -114,6 +120,7 @@ public final class ShaderPatch {
                 in + "    float sf_edge = linear_fog_value(" + distance + ".x, " + start(renderFog + ".x", renderFog + ".y", false) + ", " + renderFog + ".y);",
                 thick(in, distance, environmentFog),
                 in + "    if (sf_edge > 0.0) {",
+                through(in, fogColor),
                 in + "        vec3 sf_sky = sf_skyAt(ivec2(gl_FragCoord.xy));",
                 "#ifdef OIT_ACCUMULATE",
                 in + "        sf_sky *= " + color + ".a;",
@@ -146,6 +153,17 @@ public final class ShaderPatch {
         if (!SkyFadeConfig.thickFogBlendActive()) return in + "    // Sky Fade: thick fog blend off";
         return in + "    sf_edge = max(sf_edge, smoothstep(0.9, 1.0, linear_fog_value(" + distance + ".y, "
                 + environmentFog + ".x, " + environmentFog + ".y)));";
+    }
+
+    /**
+     * Clouds show through the fade ({@link SkyFadeConfig#cloudsThroughFadeActive()}): the terrain is drawn before
+     * the clouds and hides them, also where it has faded into the sky, so faded trees and hills stand as cloudless
+     * shapes in front of the clouds. With this on, a growing share of the fading pixels is not drawn at all (none
+     * where the fade starts, all where it is complete), so the clouds drawn afterwards fill them in.
+     */
+    private static String through(String in, String fogColor) {
+        if (!SkyFadeConfig.cloudsThroughFadeActive()) return in + "        // Sky Fade: clouds show through the fade: off";
+        return in + "        if (sf_edge * " + fogColor + ".a > sf_pattern(gl_FragCoord.xy)) discard; // clouds show through";
     }
 
     /** Where the fade starts: the game's own start, or the set width before the end. */

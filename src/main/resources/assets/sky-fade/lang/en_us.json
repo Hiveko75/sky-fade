@@ -8,7 +8,7 @@
   "sky-fade.option.haze_ring": "Haze ring",
   "sky-fade.option.thick_fog_blend": "Thick fog fades into the sky",
   "sky-fade.value.on_needs_cover": "ON (needs Horizon cover)",
-  "sky-fade.option.cloud_fade": "Far clouds fade in thick fog",
+  "sky-fade.option.clouds_through_fade": "Clouds show through the fade",
   "sky-fade.option.dh_biome_fog": "Biome fog with DH",
   "sky-fade.option.dh_biome_fog_max": "Thickest on distant terrain",
   "sky-fade.option.sodium_fog_occlusion": "Sodium fog occlusion",

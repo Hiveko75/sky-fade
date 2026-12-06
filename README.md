@@ -99,15 +99,14 @@ terrain lost in thick fog can stand as a flat-coloured shape against the sky. It
 horizon cover is on, because under water the cover is what keeps the real sky out. It is part of the
 terrain shader, so Done reloads the resources once when it changed.
 
-**Far clouds fade in thick fog** (same screen, or `cloud_fade`; 26.3 jar only, on by default): the game fades its
-clouds only towards the end of the cloud distance, the normal fog does not touch them. In thick fog (rain, a
-sandstorm, a foggy biome) the terrain is gone after a short distance while clouds much farther away stay sharp down
-to the horizon. With this on, the far half of the clouds fades out as the normal fog gets thick: nothing while the
-fog ends 512 blocks away or more, fully once it ends within 256 blocks. The clouds overhead stay. `cloud_fade_start`
-in the file (0 to 0.95, default 0.5) is where the fade starts, as a part of the cloud distance. It is part of the
-game's cloud shader, so Done reloads the resources once when it changed (after editing the file: F3 + T). It also
-works while Voxy renders and next to Atmospherics. Clouds drawn by other mods (Better Clouds) or by a shader pack
-are not changed.
+**Clouds show through the fade** (same screen, or `clouds_through_fade`; 26.3 jar only, on by default): the game
+draws the terrain before the clouds, and terrain hides the clouds behind it, also where it has already faded into the
+sky. Faded trees and hills then stand as cloudless shapes in front of the clouds. With this on, a growing share of the
+fading pixels is not drawn at all (none where the fade starts, all where it is complete), in a fixed fine pattern, so
+the clouds drawn afterwards fill them in and the clouds run on behind the fading terrain. It works with any clouds
+(the game's own, Better Clouds). The pattern can be seen as a fine grain in the fading band at low resolutions. It
+adds a `discard` to Sodium's terrain shader, which can cost a little speed. It is part of the terrain shader, so Done
+reloads the resources once when it changed.
 
 **Sodium fog occlusion** (same screen, or `sodium_fog_occlusion_off`; all jars, on by default): keeps
 Sodium's "Use Fog Occlusion" switched off while the game runs. With that Sodium option on, chunks

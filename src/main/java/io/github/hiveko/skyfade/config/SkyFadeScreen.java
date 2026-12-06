@@ -30,7 +30,7 @@ public class SkyFadeScreen extends Screen {
         this.parent = parent;
         this.before = SkyFadeConfig.fadeWidth();
         this.blendBefore = SkyFadeConfig.thickFogBlendActive();
-        this.cloudBefore = SkyFadeConfig.cloudFade();
+        this.cloudBefore = SkyFadeConfig.cloudsThroughFade();
         this.steps = Math.min(MAX_STEPS, (before + SkyFadeConfig.STEP_BLOCKS / 2) / SkyFadeConfig.STEP_BLOCKS);
     }
 
@@ -79,7 +79,7 @@ public class SkyFadeScreen extends Screen {
         if (extras) {
             boolean dhRow = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("distanthorizons");
             addRenderableWidget(Button.builder(cloudLabel(), b -> {
-                SkyFadeConfig.setCloudFade(!SkyFadeConfig.cloudFade());
+                SkyFadeConfig.setCloudsThroughFade(!SkyFadeConfig.cloudsThroughFade());
                 b.setMessage(cloudLabel());
             }).bounds(x, oy - (dhRow ? 48 : 24), w, 20).build());
         }
@@ -108,7 +108,7 @@ public class SkyFadeScreen extends Screen {
         int after = steps * SkyFadeConfig.STEP_BLOCKS;
         Minecraft mc = Minecraft.getInstance();
         ScreenSwitch.open(parent);
-        boolean reload = SkyFadeConfig.thickFogBlendActive() != blendBefore || SkyFadeConfig.cloudFade() != cloudBefore;
+        boolean reload = SkyFadeConfig.thickFogBlendActive() != blendBefore || SkyFadeConfig.cloudsThroughFade() != cloudBefore;
         if (after != before) {
             SkyFadeConfig.setFadeWidth(after);
             reload = true;
@@ -148,9 +148,9 @@ public class SkyFadeScreen extends Screen {
         return CommonComponents.optionStatus(name, SkyFadeConfig.thickFogBlend());
     }
 
-    /** Far clouds fade out when the normal fog is thick; part of the cloud shader, so Done reloads the resources. */
+    /** Clouds behind the fading terrain show through it; part of the terrain shader, so Done reloads the resources. */
     private static Component cloudLabel() {
-        return CommonComponents.optionStatus(tr("option.cloud_fade", "Far clouds fade in thick fog"), SkyFadeConfig.cloudFade());
+        return CommonComponents.optionStatus(tr("option.clouds_through_fade", "Clouds show through the fade"), SkyFadeConfig.cloudsThroughFade());
     }
 
     /** Shown only with Distant Horizons: biome fog on the real terrain and on its distant terrain. */

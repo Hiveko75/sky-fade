@@ -8,7 +8,7 @@
   "sky-fade.option.haze_ring": "Páragyűrű",
   "sky-fade.option.thick_fog_blend": "A sűrű köd az égbe halványul",
   "sky-fade.value.on_needs_cover": "BE (Horizonttakarás kell)",
-  "sky-fade.option.cloud_fade": "Távoli felhők halványulnak sűrű ködben",
+  "sky-fade.option.clouds_through_fade": "A felhők átlátszanak a halványításon",
   "sky-fade.option.dh_biome_fog": "Biomköd DH-val",
   "sky-fade.option.dh_biome_fog_max": "Távoli terepen legfeljebb",
   "sky-fade.option.sodium_fog_occlusion": "Köd általi takarás",
