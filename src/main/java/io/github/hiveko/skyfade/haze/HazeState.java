@@ -33,8 +33,9 @@ public final class HazeState {
      * As above, and the whole ring turned towards {@code violetColor} (-1 for none) by {@code violet}
      * (0 to 1; it is fully that colour from about three quarters on). {@code rain} (0 to 1) turns the ring
      * towards the look's rain colour and holds the violet back;
-     * {@code thunder} (0 to 1) then turns it towards the thunder colour. By night the result is darkened
-     * by the look's weather night darkening while it rains or thunders.
+     * {@code thunder} (0 to 1) then turns it towards the thunder colour. By night, while it rains or
+     * thunders, the result turns to the look's rainy and stormy night colours; a look without them is
+     * darkened by its weather night darkening.
      */
     public void ring(HazeSettings.Look look, float day, float fogR, float fogG, float fogB, float seconds,
                      int violetColor, float violet, float rain, float thunder) {
@@ -64,10 +65,17 @@ public final class HazeState {
                 wg += (((look.thunderColor >> 8) & 255) / 255f - wg) * thunder;
                 wb += ((look.thunderColor & 255) / 255f - wb) * thunder;
             }
-            // By night the weather colours are darkened; it is fully on from a tenth of the rain on.
+            // By night the ring turns to the look's rainy and stormy night colours, or, without them, the
+            // weather colours are darkened; either is fully on from a tenth of the rain on.
             float wet = Math.max(rain, thunder);
-            if (look.weatherNightDarkening > 0f && wet > 0f) {
-                float keep = 1f - (1f - clamp(day, 0f, 1f)) * look.weatherNightDarkening * Math.min(1f, wet * 10f);
+            float wetNight = (1f - clamp(day, 0f, 1f)) * Math.min(1f, wet * 10f);
+            if (look.rainNightColor >= 0 && wetNight > 0f) {
+                int stormy = look.thunderNightColor >= 0 ? look.thunderNightColor : look.rainNightColor;
+                wr += (mix(((look.rainNightColor >> 16) & 255) / 255f, ((stormy >> 16) & 255) / 255f, thunder) - wr) * wetNight;
+                wg += (mix(((look.rainNightColor >> 8) & 255) / 255f, ((stormy >> 8) & 255) / 255f, thunder) - wg) * wetNight;
+                wb += (mix((look.rainNightColor & 255) / 255f, (stormy & 255) / 255f, thunder) - wb) * wetNight;
+            } else if (look.weatherNightDarkening > 0f && wetNight > 0f) {
+                float keep = 1f - look.weatherNightDarkening * wetNight;
                 wr *= keep;
                 wg *= keep;
                 wb *= keep;

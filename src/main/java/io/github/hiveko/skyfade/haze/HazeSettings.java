@@ -31,7 +31,9 @@ import io.github.hiveko.skyfade.SkyFade;
  * lighter. {@code rain_color}: the colour the ring turns towards while it rains (left out: rain
  * changes nothing); {@code thunder_color} the same for a thunderstorm, on top of the rain colour;
  * {@code weather_night_darkening} (0 to 1): by night, the ring is darkened by this share while it rains
- * or thunders, so a light rain colour does not glow in the dark (left out: 0). Every {@code night_} value that is left out takes the day value. Anything a biome leaves out
+ * or thunders, so a light rain colour does not glow in the dark (left out: 0);
+ * {@code rain_night_color}: the ring's colour on rainy nights, used in place of that darkening;
+ * {@code thunder_night_color}: the same for stormy nights (left out: the rainy night colour). Every {@code night_} value that is left out takes the day value. Anything a biome leaves out
  * comes from {@code "default"}, and what that leaves out from the values above.
  *
  * <p>Three optional entries next to {@code "default"} and {@code "biomes"} apply to every biome. Times
@@ -62,6 +64,10 @@ public final class HazeSettings {
         public int thunderColor = -1;
         /** By night, the share the ring is darkened by while it rains or thunders (0 to 1). */
         public float weatherNightDarkening = 0f;
+        /** The ring's colour on rainy nights, in place of the darkening; -1 for none. */
+        public int rainNightColor = -1;
+        /** The ring's colour on stormy nights; -1 for the rainy night colour. */
+        public int thunderNightColor = -1;
         public float strength = Float.NaN, bottom = Float.NaN, middle = Float.NaN, top = Float.NaN;
         public float nightStrength = Float.NaN, nightBottom = Float.NaN, nightMiddle = Float.NaN, nightTop = Float.NaN;
     }
@@ -69,7 +75,7 @@ public final class HazeSettings {
     /** The highest strength: above 1 the ring is solid over a wider part of the band. */
     public static final float MAX_STRENGTH = 4f;
 
-    private static final String[] KEYS = {"day_color", "night_color", "rain_color", "thunder_color", "weather_night_darkening", "strength", "bottom", "middle", "top",
+    private static final String[] KEYS = {"day_color", "night_color", "rain_color", "thunder_color", "weather_night_darkening", "rain_night_color", "thunder_night_color", "strength", "bottom", "middle", "top",
             "night_strength", "night_bottom", "night_middle", "night_top"};
 
     /** A colour the ring turns towards during two time windows (around sunset and around sunrise). */
@@ -210,6 +216,8 @@ public final class HazeSettings {
         look.rainColor = color(own, "rain_color");
         look.thunderColor = color(own, "thunder_color");
         look.weatherNightDarkening = clamp(number(own, "weather_night_darkening", 0f), 0f, 1f);
+        look.rainNightColor = color(own, "rain_night_color");
+        look.thunderNightColor = color(own, "thunder_night_color");
         look.strength = clamp(number(own, "strength", 0f), 0f, MAX_STRENGTH);
         look.bottom = number(own, "bottom", -6f);
         look.middle = number(own, "middle", 0f);

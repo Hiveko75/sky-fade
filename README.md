@@ -61,6 +61,8 @@ by itself.
 - `thunder_color`: the same for a thunderstorm, on top of the rain colour.
 - `weather_night_darkening`: 0 to 1. By night the ring is darkened by this share while it rains or
   thunders, so a light rain or thunder colour does not glow in the dark. Left out: no darkening.
+- `rain_night_color`: the ring's colour on rainy nights. With it, `weather_night_darkening` is not used.
+  `thunder_night_color`: the same for stormy nights; left out, the rainy night colour is used.
 - `night_strength`, `night_bottom`, `night_middle`, `night_top`: the same for the night; left out, the
   day value is used. Day and night blend with the height of the sun.
 - Anything a biome leaves out comes from `"default"`. A biome that is not listed gets the defaults
