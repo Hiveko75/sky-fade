@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
  * <p>The fade is paused ({@link #active()}) while an Iris shader pack is in use and while Voxy is
  * rendering; the terrain shader then does exactly what Sodium's does.
  *
- * <p>On Minecraft 26.3 the mod also draws two things into the sky itself (class SkyExtras): a cover
+ * <p>On Minecraft 26.3, 26.2 and 26.1.2 the mod also draws two things into the sky itself (class SkyExtras): a cover
  * below the horizon in the fog colour, which hides sun, moon and stars there, and a haze ring around
  * the horizon whose colour, strength and height per biome come from resource packs. Those stay on
  * with Voxy and are off with a shader pack.

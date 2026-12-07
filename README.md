@@ -18,7 +18,7 @@ Client-side Fabric mod for [Sodium](https://modrinth.com/mod/sodium).
 ## Horizon cover and haze ring (Minecraft 26.3, 26.2 and 26.1.2)
 
 The 26.3, 26.2 and 26.1.2 jars also draw two things into the sky itself, right after the game's sun, moon and
-stars. (Not yet released for 26.2 and 26.1.2: Sky Fade 1.0.0 has them in the 26.3 jar only.)
+stars.
 Both are part of the sky the terrain fades into. They stay on with Voxy, are off while an Iris shader
 pack is in use (the shader pack draws its own sky), and do not need a matching Sodium version.
 

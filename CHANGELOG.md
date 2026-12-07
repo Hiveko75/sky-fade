@@ -1,14 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- **Horizon cover and haze ring also in the jars for Minecraft 26.2 and 26.1.2.** Same drawing as in the 26.3
-  jar (`SkyExtras`): the game draws each part of the sky in its own render pass there, so Sky Fade adds one right
-  after the sun, moon and stars. The settings screen shows the two switches in these jars too. The features that
-  belong to the 26.3 terrain shader and to other mods (thick fog blend, clouds through the fade, Voxy terrain in
-  close fog, Distant Horizons) stay 26.3 only (`SkyFade.fullExtras()`). Type-checked against the 26.2 and 26.1.2
-  game jars; not built, not tested in game.
-
 ## 1.0.0
 
 First release. Jars for Minecraft 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1 (Sodium 0.8.12 to 0.9.3). The versions
@@ -26,13 +17,19 @@ All jars:
   them; English and Hungarian are built in. On/off values use the game's own words.
 - Mod icon.
 
-Only in the jar for Minecraft 26.3:
+In the jars for Minecraft 26.3, 26.2 and 26.1.2:
 
 - **Horizon cover:** the sky below the horizon is covered in the fog colour, so the terrain edge has something
   to fade into there (also under water and below the world).
 - **Haze ring:** a band of haze at the horizon, per biome, read from resource packs (`assets/sky-fade/haze.json`):
   colours for day and night, twilight, violet, rain and thunder (with a darkening or own colours for rainy nights),
   strength and height. An example pack is in `examples/`.
+- **With Atmospherics:** while Atmospherics is installed and switched on, Sky Fade only fades the terrain into the
+  sky (with the horizon cover), and only while Voxy is off. The haze ring and Voxy's distant terrain are left to
+  Atmospherics.
+
+Only in the jar for Minecraft 26.3 (these belong to its terrain shader or work with Voxy and Distant Horizons there):
+
 - **Thick fog fades into the sky** (on by default): the last tenth of the normal fog fades into the sky instead
   of the flat fog colour, as in Minecraft 26.4.
 - **Voxy terrain in close fog** (on by default, Voxy 0.2.20): Voxy keeps drawing its distant terrain when the
@@ -44,9 +41,6 @@ Only in the jar for Minecraft 26.3:
   it has already faded into the sky, so faded trees and hills stood as cloudless shapes in front of the clouds. Now, in
   the far half of the fade, a growing share of the pixels is left out, so the clouds behind fill them in. Works with
   any clouds (the game's, Better Clouds). Water, glass and ice are not changed while Improved Transparency is on.
-- **With Atmospherics:** while Atmospherics is installed and switched on, Sky Fade only fades the terrain into the
-  sky (with the horizon cover), and only while Voxy is off. The haze ring and Voxy's distant terrain are left to
-  Atmospherics.
 
 ## 0.3.0
 
