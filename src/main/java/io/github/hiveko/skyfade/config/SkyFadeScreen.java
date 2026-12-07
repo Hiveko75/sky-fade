@@ -46,7 +46,11 @@ public class SkyFadeScreen extends Screen {
                         + "Game default: a tenth of the render distance (4 to 64 blocks). Otherwise half a chunk to 4 chunks. "
                         + "A wider fade hides the edge more softly. Done reloads the resources once to apply a change."),
                 this.font).setMaxWidth(w).setCentered(true));
-        if (io.github.hiveko.skyfade.SkyFade.skyExtras()) {
+        // Rows from the bottom: horizon cover and haze ring (jars with SkyExtras), then the thick fog blend
+        // (26.3 jar), then Sodium fog occlusion with Voxy, clouds through the fade and the DH row (26.3 jar).
+        boolean sky = io.github.hiveko.skyfade.SkyFade.skyExtras();
+        boolean extras = io.github.hiveko.skyfade.SkyFade.fullExtras();
+        if (sky) {
             int half = (w - 6) / 2;
             int by = this.height - 64;
             addRenderableWidget(Button.builder(coverLabel(), b -> {
@@ -62,13 +66,14 @@ public class SkyFadeScreen extends Screen {
                 ringButton.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tr("tooltip.haze_ring_atmospherics",
                         "Atmospherics draws its own haze ring. Sky Fade's ring is used when Atmospherics is switched off.")));
             }
-            addRenderableWidget(Button.builder(blendLabel(), b -> {
-                SkyFadeConfig.setThickFogBlend(!SkyFadeConfig.thickFogBlend());
-                b.setMessage(blendLabel());
-            }).bounds(x, by - 24, w, 20).build());
+            if (extras) {
+                addRenderableWidget(Button.builder(blendLabel(), b -> {
+                    SkyFadeConfig.setThickFogBlend(!SkyFadeConfig.thickFogBlend());
+                    b.setMessage(blendLabel());
+                }).bounds(x, by - 24, w, 20).build());
+            }
         }
-        boolean extras = io.github.hiveko.skyfade.SkyFade.skyExtras();
-        int oy = extras ? this.height - 112 : this.height - 64;
+        int oy = extras ? this.height - 112 : sky ? this.height - 88 : this.height - 64;
         if (extras && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("distanthorizons")) {
             addRenderableWidget(Button.builder(dhLabel(), b -> {
                 SkyFadeConfig.setDhBiomeFog(!SkyFadeConfig.dhBiomeFog());

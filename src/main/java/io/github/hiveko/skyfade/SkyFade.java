@@ -69,7 +69,7 @@ public class SkyFade implements ClientModInitializer {
         }
         // Distant Horizons (jars with the haze ring): its fog colour follows the ring. The class is only
         // touched when Distant Horizons is installed, because it extends one of its classes.
-        if (skyExtras() && FabricLoader.getInstance().isModLoaded("distanthorizons")) {
+        if (fullExtras() && FabricLoader.getInstance().isModLoaded("distanthorizons")) {
             try {
                 Class.forName("io.github.hiveko.skyfade.compat.DhFog").getMethod("register").invoke(null);
             } catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
@@ -82,13 +82,27 @@ public class SkyFade implements ClientModInitializer {
 
     /**
      * True in the jars that also draw into the sky: the horizon cover and the haze ring
-     * (the class SkyExtras, so far only for Minecraft 26.3).
+     * (the class SkyExtras: Minecraft 26.3, 26.2 and 26.1.2).
      */
     public static boolean skyExtras() {
         if (skyExtras == null) {
             skyExtras = SkyFade.class.getResource("/io/github/hiveko/skyfade/SkyExtras.class") != null;
         }
         return skyExtras;
+    }
+
+    private static Boolean fullExtras;
+
+    /**
+     * True in the jar with the features that go with the horizon cover in the terrain shader and with other
+     * mods: the thick fog blend, clouds showing through the fade, Voxy's terrain in close fog and the Distant
+     * Horizons fog (the class compat.DhFog, so far only for Minecraft 26.3).
+     */
+    public static boolean fullExtras() {
+        if (fullExtras == null) {
+            fullExtras = skyExtras() && SkyFade.class.getResource("/io/github/hiveko/skyfade/compat/DhFog.class") != null;
+        }
+        return fullExtras;
     }
 
     /**

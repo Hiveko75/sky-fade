@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **Horizon cover and haze ring also in the jars for Minecraft 26.2 and 26.1.2.** Same drawing as in the 26.3
+  jar (`SkyExtras`): the game draws each part of the sky in its own render pass there, so Sky Fade adds one right
+  after the sun, moon and stars. The settings screen shows the two switches in these jars too. The features that
+  belong to the 26.3 terrain shader and to other mods (thick fog blend, clouds through the fade, Voxy terrain in
+  close fog, Distant Horizons) stay 26.3 only (`SkyFade.fullExtras()`). Type-checked against the 26.2 and 26.1.2
+  game jars; not built, not tested in game.
+
 ## 1.0.0
 
 First release. Jars for Minecraft 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1 (Sodium 0.8.12 to 0.9.3). The versions

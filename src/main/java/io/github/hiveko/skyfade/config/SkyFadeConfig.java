@@ -99,7 +99,7 @@ public final class SkyFadeConfig {
 
     /** True when the thick fog blend is built into the terrain shader: switched on, in a jar with the horizon cover, cover on. */
     public static boolean thickFogBlendActive() {
-        return io.github.hiveko.skyfade.SkyFade.skyExtras() && thickFogBlend() && horizonCover();
+        return io.github.hiveko.skyfade.SkyFade.fullExtras() && thickFogBlend() && horizonCover();
     }
 
     public static boolean voxyKeepTerrain() {
@@ -174,7 +174,7 @@ public final class SkyFadeConfig {
 
     /** True when that is built into the terrain shader: switched on, in a jar that has the setting's button. */
     public static boolean cloudsThroughFadeActive() {
-        return io.github.hiveko.skyfade.SkyFade.skyExtras() && cloudsThroughFade();
+        return io.github.hiveko.skyfade.SkyFade.fullExtras() && cloudsThroughFade();
     }
 
     private static Path file() {

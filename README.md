@@ -15,9 +15,10 @@ into one flat fog colour.
 
 Client-side Fabric mod for [Sodium](https://modrinth.com/mod/sodium).
 
-## Horizon cover and haze ring (Minecraft 26.3 only for now)
+## Horizon cover and haze ring (Minecraft 26.3, 26.2 and 26.1.2)
 
-The 26.3 jar also draws two things into the sky itself, right after the game's sun, moon and stars.
+The 26.3, 26.2 and 26.1.2 jars also draw two things into the sky itself, right after the game's sun, moon and
+stars. (Not yet released for 26.2 and 26.1.2: Sky Fade 1.0.0 has them in the 26.3 jar only.)
 Both are part of the sky the terrain fades into. They stay on with Voxy, are off while an Iris shader
 pack is in use (the shader pack draws its own sky), and do not need a matching Sodium version.
 
@@ -94,7 +95,7 @@ only make the fog start earlier, never later, so water and lava fog stay as they
 optional.
 
 **Horizon cover** and **Haze ring** (same screen, or `horizon_cover` and `haze_ring` in the same file,
-`true`/`false`; 26.3 jar only): switch the two off or on. They count at once.
+`true`/`false`; 26.3, 26.2 and 26.1.2 jars): switch the two off or on. They count at once.
 
 **Thick fog fades into the sky** (same screen, or `thick_fog_blend`; 26.3 jar only, on by default):
 where the normal fog (rain, a foggy biome, water, another mod's fog) hides terrain almost completely,
