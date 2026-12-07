@@ -1,8 +1,23 @@
 # Changelog
 
-## 0.4.0
+## 1.0.0
 
-New in the jar for Minecraft 26.3 (the other jars work as in 0.3.0, plus the Sodium fog occlusion setting):
+First release. Jars for Minecraft 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1 (Sodium 0.8.12 to 0.9.3). The versions
+below 1.0.0 were test builds only.
+
+All jars:
+
+- **Terrain fades into the sky:** across the render distance fog, terrain at the edge fades into the sky that is
+  actually behind it (sky colour, sunset, haze, clouds) instead of one flat fog colour. Stars are left out.
+- **Fade width** from half a chunk to 4 chunks (Mod Menu, `config/sky-fade.properties`).
+- The fade pauses while an Iris shader pack is in use and while Voxy is rendering.
+- **Sodium fog occlusion** (on by default): keeps Sodium's "Use Fog Occlusion" off while the game runs, so chunks
+  behind close biome fog are still drawn.
+- The settings screen's texts come from language files (`assets/sky-fade/lang`), so resource packs can translate
+  them; English and Hungarian are built in. On/off values use the game's own words.
+- Mod icon.
+
+Only in the jar for Minecraft 26.3:
 
 - **Horizon cover:** the sky below the horizon is covered in the fog colour, so the terrain edge has something
   to fade into there (also under water and below the world).
@@ -23,14 +38,6 @@ New in the jar for Minecraft 26.3 (the other jars work as in 0.3.0, plus the Sod
 - **With Atmospherics:** while Atmospherics is installed and switched on, Sky Fade only fades the terrain into the
   sky (with the horizon cover), and only while Voxy is off. The haze ring and Voxy's distant terrain are left to
   Atmospherics.
-
-All jars:
-
-- **Sodium fog occlusion** (on by default): keeps Sodium's "Use Fog Occlusion" off while the game runs, so chunks
-  behind close biome fog are still drawn.
-- The settings screen's texts come from language files (`assets/sky-fade/lang`), so resource packs can translate
-  them; English and Hungarian are built in. On/off values use the game's own words.
-- New mod icon.
 
 ## 0.3.0
 
