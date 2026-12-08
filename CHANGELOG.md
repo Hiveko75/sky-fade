@@ -11,8 +11,8 @@
     fades into it too. It lies over the game's own cover below the horizon.
   - **Sky without stars**: faded terrain does not show the stars of the sky behind it.
   - **Clouds show through the fade** while Improved Transparency is off (with it on, the game does this itself).
-  Sky without stars and clouds through the fade change Sodium's terrain shader and are made for Sodium 0.9.4-beta.2;
-  with another Sodium they are left out and the fade width and haze ring still work. Not in the 26.4 jar: Sky Fade's
+  Sky without stars and clouds through the fade change Sodium's terrain shader and are made for Sodium 0.9.4 (and
+  0.9.4-beta.2); with another Sodium they are left out and the fade width and haze ring still work. Not in the 26.4 jar: Sky Fade's
   own terrain fade, the horizon cover, the thick fog blend, and the Voxy and Distant Horizons parts.
 
 ## 1.0.0

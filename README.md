@@ -32,8 +32,8 @@ adds only:
 - **Clouds show through the fade** (as below) while Improved Transparency is off. With it on, the game puts the clouds
   into the fade itself and this changes nothing.
 
-The last two are a change to Sodium's terrain shader and are made for Sodium 0.9.4-beta.2; with another Sodium version
-they are left out (one line in the log). Improved Fog has to be switched on in the game's video settings. The 26.4
+The last two are a change to Sodium's terrain shader and are made for Sodium 0.9.4 (and its beta.2); with another
+Sodium version they are left out (one line in the log). Improved Fog has to be switched on in the game's video settings. The 26.4
 settings screen has the fade width, the haze ring, the clouds and Sodium fog occlusion; the other settings do nothing
 on 26.4.
 
@@ -181,7 +181,7 @@ One jar per Minecraft version; each works with these Sodium versions (pre-releas
 
 | Minecraft | Sodium |
 |---|---|
-| 26.4 | 0.9.4-beta.2 (only for the sky without stars and the clouds through the fade) |
+| 26.4 | 0.9.4-beta.2, 0.9.4 (only for the sky without stars and the clouds through the fade) |
 | 26.3 | 0.9.2 – 0.9.3 |
 | 26.2 | 0.9.0 – 0.9.2 |
 | 26.1.2 | 0.8.12 – 0.9.2 |
