@@ -1,11 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- **26.2 and 26.1.2 jars:** the features that were only in the 26.3 jar are now in these two as well: the thick fog
-  blend, clouds showing through the fade, Voxy's terrain in close fog (Voxy 0.2.19 and 0.2.18 have the same spot
-  as 0.2.20) and the Distant Horizons fog. Settings and defaults as in the 26.3 jar.
-
 ## 1.0.0
 
 First release. Jars for Minecraft 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1 (Sodium 0.8.12 to 0.9.3). The versions
@@ -34,7 +28,8 @@ In the jars for Minecraft 26.3, 26.2 and 26.1.2:
   sky (with the horizon cover), and only while Voxy is off. The haze ring and Voxy's distant terrain are left to
   Atmospherics.
 
-Only in the jar for Minecraft 26.3 (these belong to its terrain shader or work with Voxy and Distant Horizons there):
+Also in the jars for Minecraft 26.3, 26.2 and 26.1.2 (they belong to the terrain shader or work with Voxy and
+Distant Horizons):
 
 - **Thick fog fades into the sky** (on by default): the last tenth of the normal fog fades into the sky instead
   of the flat fog colour, as in Minecraft 26.4.
