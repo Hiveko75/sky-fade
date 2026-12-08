@@ -47,7 +47,7 @@ public class SkyFadeScreen extends Screen {
                         + "A wider fade hides the edge more softly. Done reloads the resources once to apply a change."),
                 this.font).setMaxWidth(w).setCentered(true));
         // Rows from the bottom: horizon cover and haze ring (jars with SkyExtras), then the thick fog blend
-        // (26.3 jar), then Sodium fog occlusion with Voxy, clouds through the fade and the DH row (26.3 jar).
+        // (26.x jars), then Sodium fog occlusion with Voxy, clouds through the fade and the DH row (26.x jars).
         boolean sky = io.github.hiveko.skyfade.SkyFade.skyExtras();
         boolean extras = io.github.hiveko.skyfade.SkyFade.fullExtras();
         if (sky) {

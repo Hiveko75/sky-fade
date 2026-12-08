@@ -158,7 +158,7 @@ public final class SkyFadeConfig {
     }
 
     /**
-     * Clouds behind the fading terrain show through it (26.3 jar; part of the terrain shader, so a change needs a
+     * Clouds behind the fading terrain show through it (26.3, 26.2 and 26.1.2 jars; part of the terrain shader, so a change needs a
      * resource reload).
      */
     public static boolean cloudsThroughFade() {

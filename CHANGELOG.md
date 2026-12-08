@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **26.2 and 26.1.2 jars:** the features that were only in the 26.3 jar are now in these two as well: the thick fog
+  blend, clouds showing through the fade, Voxy's terrain in close fog (Voxy 0.2.19 and 0.2.18 have the same spot
+  as 0.2.20) and the Distant Horizons fog. Settings and defaults as in the 26.3 jar.
+
 ## 1.0.0
 
 First release. Jars for Minecraft 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1 (Sodium 0.8.12 to 0.9.3). The versions

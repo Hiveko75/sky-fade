@@ -96,7 +96,7 @@ public class SkyFade implements ClientModInitializer {
     /**
      * True in the jar with the features that go with the horizon cover in the terrain shader and with other
      * mods: the thick fog blend, clouds showing through the fade, Voxy's terrain in close fog and the Distant
-     * Horizons fog (the class compat.DhFog, so far only for Minecraft 26.3).
+     * Horizons fog (the class compat.DhFog: Minecraft 26.3, 26.2 and 26.1.2).
      */
     public static boolean fullExtras() {
         if (fullExtras == null) {
