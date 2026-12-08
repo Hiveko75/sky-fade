@@ -1,11 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- **26.1.2:** the horizon cover and the haze ring are drawn again. They stopped on the first frame with "Close the
-  existing render pass before performing additional commands": Minecraft 26.1.2 does not allow writing the
-  drawing positions while a render pass is open. They are now written before the pass.
-
 ## 1.0.0
 
 First release. Jars for Minecraft 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1 (Sodium 0.8.12 to 0.9.3). The versions
