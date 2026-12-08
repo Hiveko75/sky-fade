@@ -2,6 +2,7 @@ package io.github.hiveko.skyfade;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -151,17 +152,18 @@ public final class SkyExtras {
 
             Matrix4f base = new Matrix4f(RenderSystem.getModelViewMatrix()).scale(RADIUS);
             RenderTarget target = Minecraft.getInstance().getMainRenderTarget();
-            try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Sky Fade horizon",
-                    target.getColorTextureView(), OptionalInt.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
-                pass.setPipeline(RenderPipelines.SUNRISE_SUNSET);
-                RenderSystem.bindDefaultUniforms(pass);
+            // Minecraft 26.1.2 does not allow writing uniforms while a render pass is open ("Close the existing
+            // render pass before performing additional commands"), so every transform is written first and the
+            // pass only draws.
+            List<Fan> fans = new ArrayList<>();
+            {
                 if (cover) {
                     float start = tan(STATE.coverStart);
                     float end = tan(STATE.coverEnd);
                     Vector4f fog = new Vector4f(fogR, fogG, fogB, 1f);
-                    fans(pass, bandDown, FANS, 4,
+                    fans(fans, bandDown, FANS, 4,
                             new Matrix4f(base).translate(0f, start, 0f).scale(1f, Math.max(1.0e-4f, start - end), 1f), fog);
-                    fans(pass, bowl, 1, SEGMENTS + 2, new Matrix4f(base).translate(0f, end, 0f), fog);
+                    fans(fans, bowl, 1, SEGMENTS + 2, new Matrix4f(base).translate(0f, end, 0f), fog);
                 }
                 if (drawRing) {
                     float[] angles = STATE.ringAngles();
@@ -169,9 +171,9 @@ public final class SkyExtras {
                     float middle = tan(angles[1]);
                     float top = tan(angles[2]);
                     Vector4f color = new Vector4f(STATE.r, STATE.g, STATE.b, STATE.strength);
-                    fans(pass, bandUp, FANS, 4,
+                    fans(fans, bandUp, FANS, 4,
                             new Matrix4f(base).translate(0f, bottom, 0f).scale(1f, middle - bottom, 1f), color);
-                    fans(pass, bandDown, FANS, 4,
+                    fans(fans, bandDown, FANS, 4,
                             new Matrix4f(base).translate(0f, top, 0f).scale(1f, top - middle, 1f), color);
                     // Twilight: the ring turned towards the twilight colour on the side of the sun. The sun is in
                     // the east (+x) at sunrise and in the west at sunset; the side bands fade out to both sides.
@@ -186,11 +188,23 @@ public final class SkyExtras {
                             Vector4f tint = new Vector4f(((twilight.color >> 16) & 255) / 255f,
                                     ((twilight.color >> 8) & 255) / 255f, (twilight.color & 255) / 255f,
                                     amount * Math.min(1f, STATE.strength));
-                            fans(pass, sideUp, FANS, 4,
+                            fans(fans, sideUp, FANS, 4,
                                     new Matrix4f(side).translate(0f, bottom, 0f).scale(1f, middle - bottom, 1f), tint);
-                            fans(pass, sideDown, FANS, 4,
+                            fans(fans, sideDown, FANS, 4,
                                     new Matrix4f(side).translate(0f, top, 0f).scale(1f, top - middle, 1f), tint);
                         }
+                    }
+                }
+            }
+            try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Sky Fade horizon",
+                    target.getColorTextureView(), OptionalInt.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+                pass.setPipeline(RenderPipelines.SUNRISE_SUNSET);
+                RenderSystem.bindDefaultUniforms(pass);
+                for (Fan fan : fans) {
+                    pass.setUniform("DynamicTransforms", fan.transform());
+                    pass.setVertexBuffer(0, fan.buffer());
+                    for (int i = 0; i < fan.count(); i++) {
+                        pass.draw(i * fan.vertices(), fan.vertices());
                     }
                 }
             }
@@ -200,13 +214,11 @@ public final class SkyExtras {
         }
     }
 
-    private static void fans(RenderPass pass, GpuBuffer buffer, int count, int vertices, Matrix4f transform, Vector4f color) {
+    private record Fan(GpuBuffer buffer, int count, int vertices, GpuBufferSlice transform) {}
+
+    private static void fans(List<Fan> fans, GpuBuffer buffer, int count, int vertices, Matrix4f transform, Vector4f color) {
         GpuBufferSlice slice = RenderSystem.getDynamicUniforms().writeTransform(transform, color, new Vector3f(), new Matrix4f());
-        pass.setUniform("DynamicTransforms", slice);
-        pass.setVertexBuffer(0, buffer);
-        for (int i = 0; i < count; i++) {
-            pass.draw(i * vertices, vertices);
-        }
+        fans.add(new Fan(buffer, count, vertices, slice));
     }
 
     private static float tan(float degrees) {
