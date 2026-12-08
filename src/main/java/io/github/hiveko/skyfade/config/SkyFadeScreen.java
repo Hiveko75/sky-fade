@@ -41,11 +41,37 @@ public class SkyFadeScreen extends Screen {
         int y = this.height / 6;
         addRenderableWidget(new StringWidget(x, y, w, 9, this.title, this.font));
         addRenderableWidget(new WidthSlider(x, y + 20, w));
-        addRenderableWidget(new MultiLineTextWidget(x, y + 48, tr("fade_width.help",
+        addRenderableWidget(new MultiLineTextWidget(x, y + 48, VANILLA_FOG
+                ? tr("fade_width.help_improved_fog",
+                "How far before the edge of your render distance the terrain starts fading into the sky (with the game's "
+                        + "Improved Fog on; without it, into the fog colour). Game default: a tenth of the render distance "
+                        + "(4 to 64 blocks). Otherwise half a chunk to 4 chunks. A wider fade hides the edge more softly.")
+                : tr("fade_width.help",
                 "How far before the edge of your render distance the terrain starts fading into the sky. "
                         + "Game default: a tenth of the render distance (4 to 64 blocks). Otherwise half a chunk to 4 chunks. "
                         + "A wider fade hides the edge more softly. Done reloads the resources once to apply a change."),
                 this.font).setMaxWidth(w).setCentered(true));
+        if (VANILLA_FOG) {
+            // Minecraft 26.4: the game fades the terrain, covers the horizon and blends thick fog by itself.
+            int by = this.height - 64;
+            addRenderableWidget(Button.builder(ringLabel(), b -> {
+                SkyFadeConfig.setHazeRing(!SkyFadeConfig.hazeRing());
+                b.setMessage(ringLabel());
+            }).bounds(x, by, w, 20).build());
+            addRenderableWidget(Button.builder(cloudLabel(), b -> {
+                SkyFadeConfig.setCloudsThroughFade(!SkyFadeConfig.cloudsThroughFade());
+                b.setMessage(cloudLabel());
+            }).bounds(x, by - 24, w, 20).build()).setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                    tr("tooltip.clouds_improved_fog", "With Improved Transparency on, the game already shows the clouds "
+                            + "in the fade, and this changes nothing.")));
+            addRenderableWidget(Button.builder(occlusionLabel(), b -> {
+                SkyFadeConfig.setSodiumFogOcclusionOff(!SkyFadeConfig.sodiumFogOcclusionOff());
+                b.setMessage(occlusionLabel());
+            }).bounds(x, by - 48, w, 20).build());
+            addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, b -> onClose())
+                    .bounds((this.width - 200) / 2, this.height - 36, 200, 20).build());
+            return;
+        }
         // Rows from the bottom: horizon cover and haze ring (jars with SkyExtras), then the thick fog blend
         // (jars with DhFog), then Sodium fog occlusion (with Voxy in jars with DhFog), clouds through the fade
         // (jars with SkyExtras) and the DH row (jars with DhFog).
@@ -117,7 +143,8 @@ public class SkyFadeScreen extends Screen {
         boolean reload = SkyFadeConfig.thickFogBlendActive() != blendBefore || SkyFadeConfig.cloudsThroughFade() != cloudBefore;
         if (after != before) {
             SkyFadeConfig.setFadeWidth(after);
-            reload = true;
+            // 26.4: the width goes into the fog data of each frame and counts at once
+            if (!VANILLA_FOG) reload = true;
         }
         if (reload) mc.reloadResourcePacks();
     }
@@ -134,6 +161,9 @@ public class SkyFadeScreen extends Screen {
     private static Component coverLabel() {
         return CommonComponents.optionStatus(tr("option.horizon_cover", "Horizon cover"), SkyFadeConfig.horizonCover());
     }
+
+    /** Minecraft 26.4: Sky Fade as an add-on to the game's Improved Fog. */
+    private static final boolean VANILLA_FOG = io.github.hiveko.skyfade.SkyFade.vanillaFog();
 
     /** Atmospherics draws its own haze ring and handles Voxy; those settings do nothing then. */
     private static final boolean ATMOSPHERICS = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("atmospherics");

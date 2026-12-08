@@ -57,6 +57,18 @@ public class SkyFade implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        if (vanillaFog()) {
+            // Minecraft 26.4: an add-on to the game's Improved Fog (class VanillaFogAddon)
+            if (SodiumCheck.matches()) {
+                LOGGER.info("Sky Fade for Minecraft 26.4 active (Sodium {}): fade width, haze ring, sky without stars and "
+                        + "clouds through the fade on top of the game's Improved Fog", SodiumCheck.installed());
+            } else {
+                LOGGER.warn("Sky Fade for Minecraft 26.4: fade width and haze ring active; the change to Sodium's terrain "
+                        + "shader (sky without stars, clouds through the fade) is off: made for Sodium {}, found {}",
+                        SodiumCheck.expected(), SodiumCheck.installed());
+            }
+            return;
+        }
         if (SodiumCheck.matches()) {
             LOGGER.info("Sky Fade active (Sodium {}); it pauses while a shader pack is in use or Voxy is rendering",
                     SodiumCheck.installed());
@@ -89,6 +101,20 @@ public class SkyFade implements ClientModInitializer {
             skyExtras = SkyFade.class.getResource("/io/github/hiveko/skyfade/SkyExtras.class") != null;
         }
         return skyExtras;
+    }
+
+    private static Boolean vanillaFog;
+
+    /**
+     * True in the Minecraft 26.4 jar: the game fades the terrain into the sky by itself there (Improved Fog), and
+     * Sky Fade only adds the fade width, the haze ring, the sky without stars and the clouds through the fade
+     * (the class VanillaFogAddon).
+     */
+    public static boolean vanillaFog() {
+        if (vanillaFog == null) {
+            vanillaFog = SkyFade.class.getResource("/io/github/hiveko/skyfade/VanillaFogAddon.class") != null;
+        }
+        return vanillaFog;
     }
 
     private static Boolean fullExtras;

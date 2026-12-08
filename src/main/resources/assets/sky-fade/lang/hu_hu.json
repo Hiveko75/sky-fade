@@ -19,5 +19,7 @@
   "sky-fade.value.voxy_decides": "A Voxy dönt",
   "sky-fade.tooltip.haze_ring_atmospherics": "Az Atmospherics saját páragyűrűt rajzol. A Sky Fade gyűrűje akkor látszik, ha az Atmospherics ki van kapcsolva.",
   "sky-fade.tooltip.voxy_atmospherics": "Ha az Atmospherics telepítve van, a Voxy távoli terepét az Atmospherics kezeli.",
-  "modmenu.descriptionTranslation.sky-fade": "A látótávolság szélén a terep a mögötte látszó égbe halványul, nem egyetlen ködszínbe. Előbb a szokásos köd érvényesül (akkor is, ha egy másik mod, például az Atmospherics módosítja a színét vagy a távolságát), és ebből indul az égbe halványulás. Sodiumhoz készült; Iris shadercsomag használata és a Voxy megjelenítése közben szünetel. kerudion Chunks Fade In modjának ködfelülírására épül."
+  "modmenu.descriptionTranslation.sky-fade": "A látótávolság szélén a terep a mögötte látszó égbe halványul, nem egyetlen ködszínbe. Előbb a szokásos köd érvényesül (akkor is, ha egy másik mod, például az Atmospherics módosítja a színét vagy a távolságát), és ebből indul az égbe halványulás. Sodiumhoz készült; Iris shadercsomag használata és a Voxy megjelenítése közben szünetel. kerudion Chunks Fade In modjának ködfelülírására épül.",
+  "sky-fade.fade_width.help_improved_fog": "Azt adja meg, hogy a látótávolság széle előtt mennyivel kezd a terep az égbe halványulni (bekapcsolt Javított köd mellett; anélkül a köd színébe). A játék alapértéke a látótávolság tizede (4–64 blokk), egyébként fél chunktól 4 chunkig állítható. A szélesebb halványítás lágyabban rejti el a terep szélét.",
+  "sky-fade.tooltip.clouds_improved_fog": "Bekapcsolt Javított átlátszóság mellett a játék maga is mutatja a felhőket a halványításban, ilyenkor ez a beállítás nem változtat semmin."
 }

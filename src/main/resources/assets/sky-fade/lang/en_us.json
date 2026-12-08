@@ -18,5 +18,7 @@
   "sky-fade.value.shown": "Shown",
   "sky-fade.value.voxy_decides": "Voxy decides",
   "sky-fade.tooltip.haze_ring_atmospherics": "Atmospherics draws its own haze ring. Sky Fade's ring is used when Atmospherics is switched off.",
-  "sky-fade.tooltip.voxy_atmospherics": "With Atmospherics installed, Voxy's distant terrain is left to Atmospherics."
+  "sky-fade.tooltip.voxy_atmospherics": "With Atmospherics installed, Voxy's distant terrain is left to Atmospherics.",
+  "sky-fade.fade_width.help_improved_fog": "How far before the edge of your render distance the terrain starts fading into the sky (with the game's Improved Fog on; without it, into the fog colour). Game default: a tenth of the render distance (4 to 64 blocks). Otherwise half a chunk to 4 chunks. A wider fade hides the edge more softly.",
+  "sky-fade.tooltip.clouds_improved_fog": "With Improved Transparency on, the game already shows the clouds in the fade, and this changes nothing."
 }

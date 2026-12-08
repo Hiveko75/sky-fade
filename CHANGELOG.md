@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- **Minecraft 26.4:** new jar `sky-fade-*+mc26.4.jar`, an add-on to the game's own **Improved Fog**. On 26.4 the game
+  fades the terrain into the sky by itself (and the clouds with Improved Transparency), covers the sky below the
+  horizon and lets thick fog fade into the sky. Sky Fade adds what the game does not do:
+  - **Fade width**: the render distance fog starts half a chunk to 4 chunks before its end, or at the game's tenth
+    of the render distance. Set in the fog data of each frame, so it counts at once (no reload).
+  - **Haze ring**, from the resource packs' `haze.json` as before, drawn into the sky picture, so the far terrain
+    fades into it too. It lies over the game's own cover below the horizon.
+  - **Sky without stars**: faded terrain does not show the stars of the sky behind it.
+  - **Clouds show through the fade** while Improved Transparency is off (with it on, the game does this itself).
+  Sky without stars and clouds through the fade change Sodium's terrain shader and are made for Sodium 0.9.4-beta.2;
+  with another Sodium they are left out and the fade width and haze ring still work. Not in the 26.4 jar: Sky Fade's
+  own terrain fade, the horizon cover, the thick fog blend, and the Voxy and Distant Horizons parts.
+
 ## 1.0.0
 
 First release. Jars for Minecraft 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1 (Sodium 0.8.12 to 0.9.3). The versions

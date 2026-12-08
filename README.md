@@ -15,6 +15,28 @@ into one flat fog colour.
 
 Client-side Fabric mod for [Sodium](https://modrinth.com/mod/sodium).
 
+## Minecraft 26.4: an add-on to Improved Fog
+
+Minecraft 26.4 does Sky Fade's main job by itself. With the video setting **Improved Fog** on, the terrain at the
+edge of the render distance fades into the sky picture behind it, and the last tenth of thick fog too; with
+**Improved Transparency** also on, the clouds are part of that picture. The game also covers the sky below the
+horizon. The 26.4 jar therefore leaves the terrain fade, the horizon cover and the thick fog blend to the game and
+adds only:
+
+- **Fade width** (as below). On 26.4 it moves the start of the render distance fog in the fog data the game hands to
+  every shader, so it counts at once. Without Improved Fog the terrain then fades into the fog colour over that width.
+- **Haze ring** (as below), drawn after everything the game draws into the sky, its cover included. Improved Fog fades
+  the far terrain into it.
+- **Sky without stars**: Sodium's terrain shader reads the sky as the darkest of five nearby pixels, as Sky Fade's own
+  fade does, so stars do not shine through faded terrain.
+- **Clouds show through the fade** (as below) while Improved Transparency is off. With it on, the game puts the clouds
+  into the fade itself and this changes nothing.
+
+The last two are a change to Sodium's terrain shader and are made for Sodium 0.9.4-beta.2; with another Sodium version
+they are left out (one line in the log). Improved Fog has to be switched on in the game's video settings. The 26.4
+settings screen has the fade width, the haze ring, the clouds and Sodium fog occlusion; the other settings do nothing
+on 26.4.
+
 ## Horizon cover and haze ring (all jars)
 
 Every jar (26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1) also draws two things into the sky itself, right after the game's sun, moon and
@@ -159,6 +181,7 @@ One jar per Minecraft version; each works with these Sodium versions (pre-releas
 
 | Minecraft | Sodium |
 |---|---|
+| 26.4 | 0.9.4-beta.2 (only for the sky without stars and the clouds through the fade) |
 | 26.3 | 0.9.2 – 0.9.3 |
 | 26.2 | 0.9.0 – 0.9.2 |
 | 26.1.2 | 0.8.12 – 0.9.2 |
@@ -183,7 +206,7 @@ it into the sky, and does only that.
 
 ## Building
 
-26.x: `./gradlew build -Pmc=26.3` (or `26.2`, `26.1.2`; JDK 25), jar in `build/libs`.
+26.x: `./gradlew build -Pmc=26.3` (or `26.4`, `26.2`, `26.1.2`; JDK 25), jar in `build/libs`.
 1.21.x: `./gradlew -p mc1.21.11 build` (or `mc1.21.1`; JDK 21), jar in `mc1.21.11/build/libs`.
 
 ## License
