@@ -33,6 +33,8 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     // Sodium is not needed to compile: its classes are hooked by name.
     modCompileOnly("maven.modrinth:modmenu:Tyk71iSw") { transitive = false }
+    // Distant Horizons 3.4.0, only to compile the fog colour hook (optional at run time)
+    modCompileOnly("maven.modrinth:distanthorizons:vkVmWfM2") { transitive = false }
 }
 
 processResources {

@@ -82,7 +82,7 @@ public class SkyFade implements ClientModInitializer {
 
     /**
      * True in the jars that also draw into the sky: the horizon cover and the haze ring
-     * (the class SkyExtras: Minecraft 26.3, 26.2 and 26.1.2).
+     * (the class SkyExtras: Minecraft 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1).
      */
     public static boolean skyExtras() {
         if (skyExtras == null) {
@@ -95,8 +95,8 @@ public class SkyFade implements ClientModInitializer {
 
     /**
      * True in the jar with the features that go with the horizon cover in the terrain shader and with other
-     * mods: the thick fog blend, clouds showing through the fade, Voxy's terrain in close fog and the Distant
-     * Horizons fog (the class compat.DhFog: Minecraft 26.3, 26.2 and 26.1.2).
+     * mods: the thick fog blend, Voxy's terrain in close fog and the Distant Horizons fog (the class
+     * compat.DhFog: Minecraft 26.3, 26.2, 26.1.2 and 1.21.11; not 1.21.1, which has a single fog).
      */
     public static boolean fullExtras() {
         if (fullExtras == null) {

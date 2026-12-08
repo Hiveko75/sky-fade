@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "plugin": "io.github.hiveko.skyfade.MixinPlugin",
   "client": [
+    "FogRendererMixin",
     "LevelRendererMixin",
+    "SkyRendererMixin",
     "gl.DefaultShaderInterfaceMixin",
     "gl.ShaderLoaderMixin"
   ],

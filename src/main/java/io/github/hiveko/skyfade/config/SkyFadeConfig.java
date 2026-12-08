@@ -158,8 +158,8 @@ public final class SkyFadeConfig {
     }
 
     /**
-     * Clouds behind the fading terrain show through it (26.3, 26.2 and 26.1.2 jars; part of the terrain shader, so a change needs a
-     * resource reload).
+     * Clouds behind the fading terrain show through it (jars with the horizon cover: 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1;
+     * part of the terrain shader, so a change needs a resource reload).
      */
     public static boolean cloudsThroughFade() {
         if (fadeWidth < 0) load();
@@ -174,7 +174,7 @@ public final class SkyFadeConfig {
 
     /** True when that is built into the terrain shader: switched on, in a jar that has the setting's button. */
     public static boolean cloudsThroughFadeActive() {
-        return io.github.hiveko.skyfade.SkyFade.fullExtras() && cloudsThroughFade();
+        return io.github.hiveko.skyfade.SkyFade.skyExtras() && cloudsThroughFade();
     }
 
     private static Path file() {

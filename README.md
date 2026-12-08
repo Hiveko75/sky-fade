@@ -15,9 +15,9 @@ into one flat fog colour.
 
 Client-side Fabric mod for [Sodium](https://modrinth.com/mod/sodium).
 
-## Horizon cover and haze ring (Minecraft 26.3, 26.2 and 26.1.2)
+## Horizon cover and haze ring (all jars)
 
-The 26.3, 26.2 and 26.1.2 jars also draw two things into the sky itself, right after the game's sun, moon and
+Every jar (26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1) also draws two things into the sky itself, right after the game's sun, moon and
 stars.
 Both are part of the sky the terrain fades into. They stay on with Voxy, are off while an Iris shader
 pack is in use (the shader pack draws its own sky), and do not need a matching Sodium version.
@@ -95,16 +95,16 @@ only make the fog start earlier, never later, so water and lava fog stay as they
 optional.
 
 **Horizon cover** and **Haze ring** (same screen, or `horizon_cover` and `haze_ring` in the same file,
-`true`/`false`; 26.3, 26.2 and 26.1.2 jars): switch the two off or on. They count at once.
+`true`/`false`; all jars): switch the two off or on. They count at once.
 
-**Thick fog fades into the sky** (same screen, or `thick_fog_blend`; 26.3, 26.2 and 26.1.2 jars, on by default):
+**Thick fog fades into the sky** (same screen, or `thick_fog_blend`; all jars except 1.21.1, on by default):
 where the normal fog (rain, a foggy biome, water, another mod's fog) hides terrain almost completely,
 its last tenth fades into the sky instead of the flat fog colour, as in Minecraft 26.4. Without it,
 terrain lost in thick fog can stand as a flat-coloured shape against the sky. It only works while the
 horizon cover is on, because under water the cover is what keeps the real sky out. It is part of the
 terrain shader, so Done reloads the resources once when it changed.
 
-**Clouds show through the fade** (same screen, or `clouds_through_fade`; 26.3, 26.2 and 26.1.2 jars, on by default): the game
+**Clouds show through the fade** (same screen, or `clouds_through_fade`; all jars, on by default): the game
 draws the terrain before the clouds, and terrain hides the clouds behind it, also where it has already faded into the
 sky. Faded trees and hills then stand as cloudless shapes in front of the clouds. With this on, pixels in the
 far half of the fade are not drawn at all (none at the middle of the fade, all at its end), in a fixed fine pattern, so
@@ -114,7 +114,8 @@ there keep half of the terrain colour, so the terrain fades as fast as with the 
 on: they still fade into the sky, but the clouds do not show through them. The pattern can be seen as a fine grain in
 the far half of the fade at low resolutions. It adds a `discard` to Sodium's terrain shader, which can cost a little
 speed. It is part of the terrain shader, so Done
-reloads the resources once when it changed.
+reloads the resources once when it changed. On Minecraft 1.21.1 it only works on the fog at the edge of the
+render distance; water, lava, blindness and thick biome fog get no gaps.
 
 **Sodium fog occlusion** (same screen, or `sodium_fog_occlusion_off`; all jars, on by default): keeps
 Sodium's "Use Fog Occlusion" switched off while the game runs. With that Sodium option on, chunks
@@ -122,13 +123,13 @@ behind the end of the fog are not drawn, which shows as missing terrain when a b
 Sky Fade only sets the value in the running game; switching this setting off later does not switch
 Sodium's option back on.
 
-**Voxy terrain in close fog** (same screen, or `voxy_keep_distant_terrain`; 26.3, 26.2 and 26.1.2 jars, on by
+**Voxy terrain in close fog** (same screen, or `voxy_keep_distant_terrain`; all jars except 1.21.1, on by
 default): Voxy stops drawing its distant terrain altogether when the normal fog ends inside the
 render distance, so with close biome fog the far landscape vanishes. With this on, Voxy always draws
-it; the fog Voxy puts on that terrain is not changed. Made for Voxy 0.2.20; left to Atmospherics when
+it; the fog Voxy puts on that terrain is not changed. Made for Voxy 0.2.20 (0.2.16 on Minecraft 1.21.11); left to Atmospherics when
 that mod is installed (it does the same).
 
-**Distant Horizons** (`dh_fog_follows_ring` in the file; 26.3, 26.2 and 26.1.2 jars, on by default): Distant
+**Distant Horizons** (`dh_fog_follows_ring` in the file; all jars except 1.21.1, on by default): Distant
 Horizons fades its far terrain into one flat fog colour. While a haze ring is drawn, Sky Fade hands
 it the ring's colour at the horizon instead, through Distant Horizons' own fog event, so the farthest
 terrain ends in the colour of the haze behind it. It is one colour for the whole view. Sky Fade's
@@ -137,7 +138,7 @@ removed) there is nothing to fade; with its "Enable Vanilla Fog" on, the real te
 into the sky in front of Distant Horizons' terrain.
 
 **Biome fog with Distant Horizons** (button "Biome fog with DH", shown when Distant Horizons is installed, or
-`dh_biome_fog`; 26.3, 26.2 and 26.1.2 jars, **off** by default): Distant Horizons removes all of the game's fog
+`dh_biome_fog`; all jars except 1.21.1, **off** by default): Distant Horizons removes all of the game's fog
 while it renders, also biome fog set by a resource pack, a data pack or a fog mod. With this on,
 leave Distant Horizons' "Enable Vanilla Fog" off: Sky Fade puts the normal fog back on the real
 terrain (the fog at the edge of the render distance stays removed) and gives the same start and end
@@ -169,7 +170,8 @@ lists the exact Sodium versions it was checked against (`sky-fade.versions.prope
 Sodium version the mod stays off and writes one line to the log.
 
 On Minecraft 1.21.1 the game has a single fog (no separate render distance fog), so there the fog
-keeps its strength and its colour becomes the sky behind it.
+keeps its strength and its colour becomes the sky behind it. The thick fog blend, Voxy terrain in close
+fog and the Distant Horizons parts are therefore not in the 1.21.1 jar.
 
 ## Credit
 

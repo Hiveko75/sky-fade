@@ -47,7 +47,8 @@ public class SkyFadeScreen extends Screen {
                         + "A wider fade hides the edge more softly. Done reloads the resources once to apply a change."),
                 this.font).setMaxWidth(w).setCentered(true));
         // Rows from the bottom: horizon cover and haze ring (jars with SkyExtras), then the thick fog blend
-        // (26.x jars), then Sodium fog occlusion with Voxy, clouds through the fade and the DH row (26.x jars).
+        // (jars with DhFog), then Sodium fog occlusion (with Voxy in jars with DhFog), clouds through the fade
+        // (jars with SkyExtras) and the DH row (jars with DhFog).
         boolean sky = io.github.hiveko.skyfade.SkyFade.skyExtras();
         boolean extras = io.github.hiveko.skyfade.SkyFade.fullExtras();
         if (sky) {
@@ -81,8 +82,8 @@ public class SkyFadeScreen extends Screen {
             }).bounds(x, oy - 24, (w - 6) / 2, 20).build());
             addRenderableWidget(new DhMaxSlider(x + (w - 6) / 2 + 6, oy - 24, (w - 6) / 2));
         }
-        if (extras) {
-            boolean dhRow = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("distanthorizons");
+        if (sky) {
+            boolean dhRow = extras && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("distanthorizons");
             addRenderableWidget(Button.builder(cloudLabel(), b -> {
                 SkyFadeConfig.setCloudsThroughFade(!SkyFadeConfig.cloudsThroughFade());
                 b.setMessage(cloudLabel());

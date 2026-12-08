@@ -21,7 +21,8 @@ import io.github.hiveko.skyfade.config.SkyFadeConfig;
  * against the sky.
  *
  * <p>Older versions (Minecraft 1.21.1) have a single fog with one start and end. There the fog keeps
- * its strength and only its colour becomes the sky at this pixel.
+ * its strength and only its colour becomes the sky at this pixel. Clouds showing through the fade work
+ * there too, but only for the fog at the edge of the render distance (see {@link #oneFogThrough}).
  *
  * <p>The sky is read without its stars (the darkest of five nearby pixels), so faded terrain does not show
  * stars through it.
@@ -141,6 +142,7 @@ public final class ShaderPatch {
                 in + "vec4 sf_fog = " + fogColor + ";",
                 in + "if (textureSize(" + SAMPLER + ", 0).x > 1 && " + distance + " > " + start + ") {",
                 in + "    sf_fog.rgb = sf_skyAt(ivec2(gl_FragCoord.xy));",
+                oneFogThrough(in, distance, fogColor, fogStart, fogEnd, start),
                 in + "}",
                 in + set + "_linearFog(" + String.join(", ", color, distance, "sf_fog", start, fogEnd) + ");");
     }
@@ -175,6 +177,29 @@ public final class ShaderPatch {
                 in + "        // Sky Fade: clouds show through the far half of the fade",
                 in + "        if (2.0 * sf_mix - 1.0 > sf_pattern(gl_FragCoord.xy)) discard;",
                 in + "        sf_mix = min(sf_mix, 0.5);",
+                "#endif");
+    }
+
+    /**
+     * Clouds show through the fade with a single fog (Minecraft 1.21.1), the same way as in {@link #through}.
+     * The single fog is also the water, lava, blindness and thick biome fog, and those must not get holes. They
+     * all start far before their end; the fog at the edge of the render distance starts at most a tenth of the
+     * render distance (64 blocks at most) before it, so only a fog whose game start lies in the last quarter
+     * before its end counts. The fog weight is cut to one half through the fog colour's alpha, which
+     * {@code _linearFog} uses as a weight.
+     */
+    private static String oneFogThrough(String in, String distance, String fogColor, String fogStart, String fogEnd,
+                                        String start) {
+        if (!SkyFadeConfig.cloudsThroughFadeActive()) return in + "    // Sky Fade: clouds show through the fade: off";
+        return String.join("\n",
+                "#ifdef USE_FOG",
+                in + "    if (" + fogEnd + " - " + fogStart + " < 0.25 * " + fogEnd + ") {",
+                in + "        // Sky Fade: clouds show through the far half of the fade",
+                in + "        float sf_mix = (" + distance + " < " + fogEnd + " ? smoothstep(" + start + ", " + fogEnd + ", "
+                        + distance + ") : 1.0) * " + fogColor + ".a;",
+                in + "        if (2.0 * sf_mix - 1.0 > sf_pattern(gl_FragCoord.xy)) discard;",
+                in + "        sf_fog.a *= min(sf_mix, 0.5) / max(sf_mix, 1.0e-4);",
+                in + "    }",
                 "#endif");
     }
 
