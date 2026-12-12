@@ -39,6 +39,16 @@ public final class HazeState {
      */
     public void ring(HazeSettings.Look look, float day, float fogR, float fogG, float fogB, float seconds,
                      int violetColor, float violet, float rain, float thunder) {
+        ring(look, day, fogR, fogG, fogB, seconds, violetColor, violet, Float.NaN, rain, thunder);
+    }
+
+    /**
+     * As above, and while the ring turns violet its top rises towards {@code violetTop} (degrees; NaN for
+     * none), by the same share as the colour. A ring whose top is already higher keeps it.
+     */
+    public void ring(HazeSettings.Look look, float day, float fogR, float fogG, float fogB, float seconds,
+                     int violetColor, float violet, float violetTop, float rain, float thunder) {
+        float violetShare = 0f;
         float wantStrength = 0f;
         if (look != null) wantStrength = mix(look.nightStrength, look.strength, day);
         float k = ringSet ? step(seconds, RING_SECONDS) : 1f;
@@ -82,6 +92,7 @@ public final class HazeState {
             }
             if (violetColor >= 0 && violet > 0f) {
                 float v = clamp(violet * (1f - rain) * 1.35f, 0f, 1f);
+                violetShare = v;
                 wr += (((violetColor >> 16) & 255) / 255f - wr) * v;
                 wg += (((violetColor >> 8) & 255) / 255f - wg) * v;
                 wb += ((violetColor & 255) / 255f - wb) * v;
@@ -91,7 +102,9 @@ public final class HazeState {
             b += (wb - b) * kLook;
             bottom += (mix(look.nightBottom, look.bottom, day) - bottom) * kLook;
             middle += (mix(look.nightMiddle, look.middle, day) - middle) * kLook;
-            top += (mix(look.nightTop, look.top, day) - top) * kLook;
+            float wantTop = mix(look.nightTop, look.top, day);
+            if (!Float.isNaN(violetTop) && violetShare > 0f) wantTop += (Math.max(wantTop, violetTop) - wantTop) * violetShare;
+            top += (wantTop - top) * kLook;
         }
         strength += (wantStrength - strength) * k;
         ringSet = true;

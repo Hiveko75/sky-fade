@@ -141,7 +141,8 @@ public final class SkyExtras {
                         : Math.max(0f, Math.min(1f, (float) Math.cos(sunAngle) * 2f + 0.5f));
                 HazeSettings.Tint violet = settings.violet;
                 STATE.ring(settings.isEmpty() ? null : settings.look(biome), day, fogR, fogG, fogB, seconds,
-                        violet == null ? -1 : violet.color, violet == null ? 0f : violet.at(dayTicks), rain, thunder);
+                        violet == null ? -1 : violet.color, violet == null ? 0f : violet.at(dayTicks),
+                        violet == null ? Float.NaN : violet.top, rain, thunder);
             }
             if (belowWorld) STATE.cover(15f, 10f, seconds);
             else if (underWater) STATE.cover(40f, 20f, seconds);

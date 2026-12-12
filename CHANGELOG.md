@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
+- **Haze ring higher at sunrise and sunset:** the `"violet"` entry of `haze.json` takes an optional `"top"`
+  (degrees). In the violet windows the ring's top rises to that height, by the same share as the ring turns violet,
+  and sinks back afterwards; rain holds it back like the colour. A ring that is already higher keeps its height.
+  Without `"top"` nothing changes. All jars.
 - **Minecraft 26.4:** new jar `sky-fade-*+mc26.4.jar`, an add-on to the game's own **Improved Fog**. On 26.4 the game
   fades the terrain into the sky by itself (and the clouds with Improved Transparency), covers the sky below the
   horizon and lets thick fog fade into the sky. Sky Fade adds what the game does not do:

@@ -41,13 +41,14 @@ import io.github.hiveko.skyfade.SkyFade;
  * window may run past 24000 (start 22800, end 300):
  * <pre>
  *   "night": [11700, 23100],
- *   "violet":   { "color": "#D55246", "sunset": [12000, 13300], "sunrise": [23000, 24000] },
+ *   "violet":   { "color": "#D55246", "sunset": [12000, 13300], "sunrise": [23000, 24000], "top": 30 },
  *   "twilight": { "color": "#FF9B00", "sunset": [11800, 13300], "sunrise": [22800, 300] }
  * </pre>
  * {@code night}: when the night values are used (they fade in and out at the ends of the window);
  * without it, day and night follow the height of the sun. {@code violet}: during its windows the whole
- * ring turns towards this colour. {@code twilight}: during its windows the ring turns towards this
- * colour on the side of the sun only.
+ * ring turns towards this colour; with {@code top} (degrees) the ring's top also rises to that height, as far as
+ * the colour has turned (a ring that is already higher keeps its height). {@code twilight}: during its windows the
+ * ring turns towards this colour on the side of the sun only.
  *
  * <p>Several packs can have the file: they are read from the lowest pack to the highest; a higher
  * pack's {@code "default"} values replace the lower ones value by value, and a biome entry replaces
@@ -81,6 +82,8 @@ public final class HazeSettings {
     /** A colour the ring turns towards during two time windows (around sunset and around sunrise). */
     public static final class Tint {
         public int color = -1;
+        /** For the violet tint: the height (degrees) the ring's top rises to in its windows; NaN for none. */
+        public float top = Float.NaN;
         public int sunsetStart, sunsetEnd, sunriseStart, sunriseEnd;
 
         /** How strong the tint is at this time of day, 0 to 1. */
@@ -138,6 +141,14 @@ public final class HazeSettings {
         JsonObject o = e.getAsJsonObject();
         Tint tint = new Tint();
         tint.color = color(o, "color");
+        try {
+            if (o.has("top") && o.get("top").isJsonPrimitive()) {
+                float top = o.get("top").getAsFloat();
+                if (!Float.isNaN(top) && !Float.isInfinite(top)) tint.top = clamp(top, -79f, 80f);
+            }
+        } catch (RuntimeException ignored) {
+            // not a number: no raised top
+        }
         int[] sunset = o.has("sunset") ? range(o.get("sunset")) : null;
         int[] sunrise = o.has("sunrise") ? range(o.get("sunrise")) : null;
         if (sunset != null) {

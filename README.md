@@ -98,8 +98,10 @@ by itself.
   24000: 0 sunrise, 6000 noon, 12000 sunset, 18000 midnight; a window may run past 24000):
   - `"night": [11700, 23100]`: when the night values are used; they fade in and out at the ends of
     the window. Without it, day and night follow the height of the sun.
-  - `"violet": { "color": "#D55246", "sunset": [12000, 13300], "sunrise": [23000, 24000] }`: during
-    these windows the whole ring turns towards this colour.
+  - `"violet": { "color": "#D55246", "sunset": [12000, 13300], "sunrise": [23000, 24000], "top": 30 }`: during
+    these windows the whole ring turns towards this colour. With `top` (degrees, optional) the ring's top also
+    rises to that height as far as the colour has turned, so the sunset colours reach higher up the sky; a ring
+    that is already higher keeps its height. Rain holds the rise back as it holds back the colour.
   - `"twilight": { "color": "#FF9B00", "sunset": [11800, 13300], "sunrise": [22800, 300] }`: during
     these windows the ring turns towards this colour on the side of the sun, fading out to both
     sides.
