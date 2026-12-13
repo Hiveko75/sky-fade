@@ -14,7 +14,8 @@ import net.minecraft.network.chat.Component;
  * width slider and Done. When the width changed, Done saves it and reloads resources, so Sodium's terrain
  * shader is made again with the new width. In the jars that draw into the sky there are also two
  * buttons for the horizon cover and the haze ring, saved and counting at once, and one for the thick fog
- * blend, which is part of the terrain shader and so also needs the reload on Done.
+ * blend, which is part of the terrain shader and so also needs the reload on Done. With Voxy installed there
+ * is one more row: whether the terrain fade pauses with Voxy.
  */
 public class SkyFadeScreen extends Screen {
     private static final int MAX_STEPS = SkyFadeConfig.MAX_BLOCKS / SkyFadeConfig.STEP_BLOCKS;
@@ -108,12 +109,25 @@ public class SkyFadeScreen extends Screen {
             }).bounds(x, oy - 24, (w - 6) / 2, 20).build());
             addRenderableWidget(new DhMaxSlider(x + (w - 6) / 2 + 6, oy - 24, (w - 6) / 2));
         }
+        boolean dhRow = extras && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("distanthorizons");
+        // The highest row so far; the clouds row and, with Voxy installed, the Voxy pause row go above it.
+        int top = oy - (dhRow ? 24 : 0);
         if (sky) {
-            boolean dhRow = extras && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("distanthorizons");
+            top -= 24;
             addRenderableWidget(Button.builder(cloudLabel(), b -> {
                 SkyFadeConfig.setCloudsThroughFade(!SkyFadeConfig.cloudsThroughFade());
                 b.setMessage(cloudLabel());
-            }).bounds(x, oy - (dhRow ? 48 : 24), w, 20).build());
+            }).bounds(x, top, w, 20).build());
+        }
+        if (VOXY) {
+            top -= 24;
+            addRenderableWidget(Button.builder(pauseLabel(), b -> {
+                SkyFadeConfig.setVoxyPause((SkyFadeConfig.voxyPause() + 1) % 3);
+                b.setMessage(pauseLabel());
+            }).bounds(x, top, w, 20).build()).setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                    tr("tooltip.voxy_pause", "Voxy's distant terrain continues behind the edge of the normal terrain, so "
+                            + "there is no sky there to fade into. Paused while Voxy draws: the fade follows Voxy's own "
+                            + "rendering switch. Always or never: for a Voxy version Sky Fade cannot read that switch from.")));
         }
         int ow = extras ? (w - 6) / 2 : w;
         addRenderableWidget(Button.builder(occlusionLabel(), b -> {
@@ -167,6 +181,18 @@ public class SkyFadeScreen extends Screen {
 
     /** Atmospherics draws its own haze ring and handles Voxy; those settings do nothing then. */
     private static final boolean ATMOSPHERICS = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("atmospherics");
+
+    /** The Voxy pause row is only shown with Voxy installed. */
+    private static final boolean VOXY = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("voxy");
+
+    /** Whether the terrain fade pauses with Voxy; saved and counting at once (within half a second). */
+    private static Component pauseLabel() {
+        int mode = SkyFadeConfig.voxyPause();
+        return CommonComponents.optionNameValue(tr("option.voxy_pause", "Terrain fade with Voxy"),
+                mode == SkyFadeConfig.VOXY_PAUSE_ALWAYS ? tr("value.voxy_pause_always", "Always paused")
+                        : mode == SkyFadeConfig.VOXY_PAUSE_NEVER ? tr("value.voxy_pause_never", "Never paused")
+                        : tr("value.voxy_pause_auto", "Paused while Voxy draws"));
+    }
 
     /** The haze band around the horizon, from resource packs. */
     private static Component ringLabel() {

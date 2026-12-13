@@ -31,7 +31,9 @@ import net.fabricmc.loader.api.FabricLoader;
  * the fade width.
  *
  * <p>{@code voxy_keep_distant_terrain} (true/false; jars with the Voxy hook): Voxy keeps drawing its
- * distant terrain when the normal fog ends inside the render distance. {@code sodium_fog_occlusion_off}
+ * distant terrain when the normal fog ends inside the render distance. {@code voxy_pause}
+ * (auto/always/never): whether the terrain fade pauses with Voxy: while Voxy is drawing (auto), whenever
+ * Voxy is installed (always), or not at all (never). {@code sodium_fog_occlusion_off}
  * (true/false): Sodium's "Use Fog Occlusion" is kept switched off while the game runs, so close fog
  * does not stop chunks from being drawn.
  */
@@ -45,6 +47,12 @@ public final class SkyFadeConfig {
     private static boolean hazeRing = true;
     private static boolean thickFogBlend = true;
     private static boolean voxyKeepTerrain = true;
+    /** {@link #VOXY_PAUSE_AUTO}, {@link #VOXY_PAUSE_ALWAYS} or {@link #VOXY_PAUSE_NEVER}. */
+    private static int voxyPause = 0;
+    public static final int VOXY_PAUSE_AUTO = 0;
+    public static final int VOXY_PAUSE_ALWAYS = 1;
+    public static final int VOXY_PAUSE_NEVER = 2;
+    private static final String[] VOXY_PAUSE_NAMES = {"auto", "always", "never"};
     private static boolean sodiumFogOcclusionOff = true;
     private static boolean dhFogFollowsRing = true;
     private static boolean dhBiomeFog = false;
@@ -110,6 +118,21 @@ public final class SkyFadeConfig {
     public static void setVoxyKeepTerrain(boolean on) {
         if (fadeWidth < 0) load();
         voxyKeepTerrain = on;
+        save();
+    }
+
+    /**
+     * When the terrain fade pauses with Voxy: while Voxy is drawing ({@link #VOXY_PAUSE_AUTO}), whenever Voxy is
+     * installed ({@link #VOXY_PAUSE_ALWAYS}) or never ({@link #VOXY_PAUSE_NEVER}). Counts within half a second.
+     */
+    public static int voxyPause() {
+        if (fadeWidth < 0) load();
+        return voxyPause;
+    }
+
+    public static void setVoxyPause(int mode) {
+        if (fadeWidth < 0) load();
+        voxyPause = mode == VOXY_PAUSE_ALWAYS || mode == VOXY_PAUSE_NEVER ? mode : VOXY_PAUSE_AUTO;
         save();
     }
 
@@ -192,6 +215,9 @@ public final class SkyFadeConfig {
             hazeRing = !"false".equalsIgnoreCase(props.getProperty("haze_ring", "true").trim());
             thickFogBlend = !"false".equalsIgnoreCase(props.getProperty("thick_fog_blend", "true").trim());
             voxyKeepTerrain = !"false".equalsIgnoreCase(props.getProperty("voxy_keep_distant_terrain", "true").trim());
+            String pause = props.getProperty("voxy_pause", "auto").trim();
+            voxyPause = "always".equalsIgnoreCase(pause) ? VOXY_PAUSE_ALWAYS
+                    : "never".equalsIgnoreCase(pause) ? VOXY_PAUSE_NEVER : VOXY_PAUSE_AUTO;
             sodiumFogOcclusionOff = !"false".equalsIgnoreCase(props.getProperty("sodium_fog_occlusion_off", "true").trim());
             dhFogFollowsRing = !"false".equalsIgnoreCase(props.getProperty("dh_fog_follows_ring", "true").trim());
             dhBiomeFog = "true".equalsIgnoreCase(props.getProperty("dh_biome_fog", "false").trim());
@@ -215,6 +241,7 @@ public final class SkyFadeConfig {
         props.setProperty("haze_ring", Boolean.toString(hazeRing));
         props.setProperty("thick_fog_blend", Boolean.toString(thickFogBlend));
         props.setProperty("voxy_keep_distant_terrain", Boolean.toString(voxyKeepTerrain));
+        props.setProperty("voxy_pause", VOXY_PAUSE_NAMES[voxyPause]);
         props.setProperty("sodium_fog_occlusion_off", Boolean.toString(sodiumFogOcclusionOff));
         props.setProperty("dh_fog_follows_ring", Boolean.toString(dhFogFollowsRing));
         props.setProperty("dh_biome_fog", Boolean.toString(dhBiomeFog));
@@ -223,7 +250,7 @@ public final class SkyFadeConfig {
         try {
             Files.createDirectories(file.getParent());
             try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-                props.store(writer, "Sky Fade. fade_width: blocks before the edge of the render distance where the fade into the sky starts (0 = the game's own: a tenth of the render distance, 4 to 64 blocks; at most 64). horizon_cover: hide sun, moon and stars below the horizon. haze_ring: the haze band from resource packs (assets/sky-fade/haze.json). thick_fog_blend: the last tenth of thick normal fog fades into the sky (needs horizon_cover). voxy_keep_distant_terrain: Voxy draws its distant terrain also when the fog ends inside the render distance. sodium_fog_occlusion_off: keep Sodium's Use Fog Occlusion switched off. dh_fog_follows_ring: Distant Horizons' fog colour follows the haze ring. dh_biome_fog: biome fog on the real terrain and on Distant Horizons' terrain (dh_biome_fog_max: its strongest there, 0 to 1). clouds_through_fade: clouds behind the fading terrain show through it (reload resources after a change)");
+                props.store(writer, "Sky Fade. fade_width: blocks before the edge of the render distance where the fade into the sky starts (0 = the game's own: a tenth of the render distance, 4 to 64 blocks; at most 64). horizon_cover: hide sun, moon and stars below the horizon. haze_ring: the haze band from resource packs (assets/sky-fade/haze.json). thick_fog_blend: the last tenth of thick normal fog fades into the sky (needs horizon_cover). voxy_keep_distant_terrain: Voxy draws its distant terrain also when the fog ends inside the render distance (Overworld, camera not in a fluid). voxy_pause: the terrain fade pauses while Voxy is drawing (auto), whenever Voxy is installed (always) or never (never). sodium_fog_occlusion_off: keep Sodium's Use Fog Occlusion switched off. dh_fog_follows_ring: Distant Horizons' fog colour follows the haze ring. dh_biome_fog: biome fog on the real terrain and on Distant Horizons' terrain (dh_biome_fog_max: its strongest there, 0 to 1). clouds_through_fade: clouds behind the fading terrain show through it (reload resources after a change)");
             }
         } catch (IOException e) {
             SkyFade.LOGGER.warn("Could not save {} ({})", file, e.toString());

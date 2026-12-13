@@ -6,6 +6,15 @@
   (degrees). In the violet windows the ring's top rises to that height, by the same share as the ring turns violet,
   and sinks back afterwards; rain holds it back like the colour. A ring that is already higher keeps its height.
   Without `"top"` nothing changes. All jars.
+- **Voxy terrain in close fog** now only steps in while the game's plain distance fog is in charge: in the
+  Overworld, with the camera out of water, lava and powder snow, without blindness or darkness and without a shader
+  pack. Under water, in the Nether and the End Voxy decides by itself again whether it draws its distant terrain.
+  Jars 26.3, 26.2, 26.1.2 and 1.21.11.
+- **The log says whether the Voxy hook works:** "the Voxy hook is in place" the first time Voxy calls it; a warning
+  when Voxy's class is gone, or when Voxy has been drawing for 15 seconds and the hook was never called (a Voxy
+  version the hook does not fit). Not with Atmospherics, which takes that spot in Voxy itself.
+- **Terrain fade with Voxy** (new setting, `voxy_pause`): the pause of the terrain fade with Voxy can be `auto`
+  (while Voxy is drawing, as before), `always` or `never`. A button on the settings screen when Voxy is installed.
 - **Minecraft 26.4:** new jar `sky-fade-*+mc26.4.jar`, an add-on to the game's own **Improved Fog**. On 26.4 the game
   fades the terrain into the sky by itself (and the clouds with Improved Transparency), covers the sky below the
   horizon and lets thick fog fade into the sky. Sky Fade adds what the game does not do:

@@ -134,8 +134,8 @@ public class SkyFade implements ClientModInitializer {
     /**
      * True when the fade should be drawn: not while an Iris shader pack is in use (the shader pack draws
      * the terrain) and not while Voxy is rendering (its distant terrain continues behind the edge of the
-     * world, so there is no sky to fade into). Checked again every {@value #CHECK_MS} ms, so switching
-     * shaders or Voxy on and off in game is picked up.
+     * world, so there is no sky to fade into; the setting {@code voxy_pause} can make that "always" or "never").
+     * Checked again every {@value #CHECK_MS} ms, so switching shaders or Voxy on and off in game is picked up.
      */
     public static boolean active() {
         refresh();
@@ -177,7 +177,9 @@ public class SkyFade implements ClientModInitializer {
         if (now - checkedAt >= CHECK_MS) {
             checkedAt = now;
             shaderPack = shaderPackInUse();
-            active = !shaderPack && !voxyRendering();
+            boolean voxyDrawing = voxyRendering();
+            active = !shaderPack && !voxyPaused(voxyDrawing);
+            watchVoxyHook(voxyDrawing && !shaderPack);
             atmospherics = atmosphericsOn();
             keepSodiumFogOcclusionOff();
         }
@@ -265,6 +267,62 @@ public class SkyFade implements ClientModInitializer {
         } catch (ReflectiveOperationException | RuntimeException e) {
             return true;
         }
+    }
+
+    /** The pause with Voxy, by the setting {@code voxy_pause}: auto follows Voxy's own "rendering" switch. */
+    private static boolean voxyPaused(boolean voxyDrawing) {
+        if (!FabricLoader.getInstance().isModLoaded("voxy")) return false;
+        int mode = io.github.hiveko.skyfade.config.SkyFadeConfig.voxyPause();
+        if (mode == io.github.hiveko.skyfade.config.SkyFadeConfig.VOXY_PAUSE_ALWAYS) return true;
+        if (mode == io.github.hiveko.skyfade.config.SkyFadeConfig.VOXY_PAUSE_NEVER) return false;
+        return voxyDrawing;
+    }
+
+    /** How long Voxy may be drawing before a hook that never ran is reported. */
+    private static final long VOXY_HOOK_WAIT_MS = 15_000;
+    private static volatile boolean voxyHookSeen;
+    private static boolean voxyHookReported;
+    private static Boolean voxyHookInJar;
+    private static long voxyHookWaited;
+
+    /** Called by the Voxy hook ("Voxy terrain in close fog") every time Voxy asks its question. */
+    public static void voxyHookRan() {
+        if (!voxyHookSeen) {
+            voxyHookSeen = true;
+            LOGGER.info("Sky Fade: the Voxy hook is in place (Voxy terrain in close fog, setting voxy_keep_distant_terrain)");
+        }
+    }
+
+    /**
+     * Says once in the log when the Voxy hook cannot work with the installed Voxy: its class is gone, or Voxy has
+     * been drawing for {@value #VOXY_HOOK_WAIT_MS} ms (no shader pack) and the hook was never called. Only in the
+     * jars that have the hook, and not with Atmospherics, which takes that spot in Voxy itself.
+     */
+    private static void watchVoxyHook(boolean voxyDrawing) {
+        if (voxyHookSeen || voxyHookReported || !voxyDrawing) return;
+        if (voxyHookInJar == null) {
+            voxyHookInJar = SkyFade.class.getResource("/io/github/hiveko/skyfade/mixin/VoxyFogCutoffMixin.class") != null
+                    && !FabricLoader.getInstance().isModLoaded("atmospherics");
+            if (voxyHookInJar && SkyFade.class.getClassLoader()
+                    .getResource("me/cortex/voxy/client/core/NormalRenderPipeline.class") == null) {
+                voxyHookReported = true;
+                LOGGER.warn("Sky Fade: this Voxy version has no class me.cortex.voxy.client.core.NormalRenderPipeline, so "
+                        + "the Voxy hook cannot apply; voxy_keep_distant_terrain does nothing (Voxy decides whether it "
+                        + "draws its distant terrain in close fog)");
+                return;
+            }
+        }
+        if (!voxyHookInJar) {
+            voxyHookReported = true;
+            return;
+        }
+        voxyHookWaited += CHECK_MS;
+        if (voxyHookWaited < VOXY_HOOK_WAIT_MS) return;
+        voxyHookReported = true;
+        LOGGER.warn("Sky Fade: Voxy has been drawing for {} s and the Voxy hook was never called. If Voxy's distant "
+                + "terrain is on screen, this Voxy version is drawn by code the hook does not fit, and "
+                + "voxy_keep_distant_terrain does nothing (Voxy decides whether it draws its distant terrain in close fog)",
+                VOXY_HOOK_WAIT_MS / 1000);
     }
 
     private static boolean voxyRendering() {

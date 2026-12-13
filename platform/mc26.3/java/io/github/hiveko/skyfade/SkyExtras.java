@@ -18,6 +18,10 @@ import io.github.hiveko.skyfade.haze.HazeSettings;
 import io.github.hiveko.skyfade.haze.HazeState;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.fog.FogData;
@@ -84,8 +88,33 @@ public final class SkyExtras {
 
     private SkyExtras() {}
 
+    /**
+     * For the Voxy hook: true while the game's plain distance fog is in charge, that is in the Overworld, with the
+     * camera out of water, lava and powder snow, and the viewer not blinded or in darkness. Also true when this has
+     * not been looked at for two seconds (the fog hook did not run), so the hook then works as it did before.
+     */
+    public static boolean plainFog() {
+        return plainFog || System.nanoTime() - plainFogAt > 2_000_000_000L;
+    }
+
+    private static volatile boolean plainFog = true;
+    private static volatile long plainFogAt;
+
+    private static void notePlainFog(Camera camera, ClientLevel level) {
+        if (camera == null || level == null) return;
+        boolean plain = camera.getFluidInCamera() == FogType.NONE && level.dimension() == Level.OVERWORLD;
+        if (plain) {
+            Entity viewer = Minecraft.getInstance().getCameraEntity();
+            plain = viewer instanceof LivingEntity living
+                    && !living.hasEffect(MobEffects.BLINDNESS) && !living.hasEffect(MobEffects.DARKNESS);
+        }
+        plainFog = plain;
+        plainFogAt = System.nanoTime();
+    }
+
     /** Called with the fog the game set up for this frame. */
     public static void fog(Camera camera, ClientLevel level, FogData fog) {
+        notePlainFog(camera, level);
         if (camera == null || level == null || fog == null || fog.color == null) return;
         restoreBiomeFog(fog);
         fogR = fog.color.x();

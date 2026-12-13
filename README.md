@@ -11,7 +11,7 @@ into one flat fog colour.
 - Closer than the render distance fog, nothing changes.
 - It pauses while an Iris shader pack is in use and while Voxy is rendering (Voxy's distant terrain
   continues behind the edge, so there is no sky to fade into).  Switching either off in game turns
-  the fade back on.
+  the fade back on. The pause with Voxy can also be set to always or never (**Terrain fade with Voxy**, below).
 
 Client-side Fabric mod for [Sodium](https://modrinth.com/mod/sodium).
 
@@ -149,9 +149,20 @@ Sodium's option back on.
 
 **Voxy terrain in close fog** (same screen, or `voxy_keep_distant_terrain`; all jars except 1.21.1, on by
 default): Voxy stops drawing its distant terrain altogether when the normal fog ends inside the
-render distance, so with close biome fog the far landscape vanishes. With this on, Voxy always draws
-it; the fog Voxy puts on that terrain is not changed. Made for Voxy 0.2.20 (0.2.16 on Minecraft 1.21.11); left to Atmospherics when
-that mod is installed (it does the same).
+render distance, so with close biome fog the far landscape vanishes. With this on, Voxy draws it anyway;
+the fog Voxy puts on that terrain is not changed. This only counts while the game's plain distance fog is in
+charge: in the Overworld, with the camera out of water, lava and powder snow, without blindness or darkness and
+without a shader pack. Otherwise Voxy decides as it does by itself. Made for Voxy 0.2.20 (0.2.16 on Minecraft
+1.21.11); left to Atmospherics when that mod is installed (it does the same). The hook is optional: with a Voxy
+version it does not fit, it is left out and the game starts as usual. The log then says so, either at once (Voxy's
+class is gone) or after Voxy has been drawing for 15 seconds without the hook being called; when the hook works,
+the log has the line "the Voxy hook is in place".
+
+**Terrain fade with Voxy** (same screen, shown with Voxy installed, or `voxy_pause` = `auto`, `always` or
+`never`; all jars, `auto` by default): when the terrain fade pauses with Voxy. `auto`: while Voxy is drawing,
+read from Voxy's own rendering switch (if that cannot be read, the fade stays paused). `always`: whenever Voxy is
+installed. `never`: no pause. The last two are for a Voxy version whose switch Sky Fade cannot read. Counts within
+half a second, without a reload.
 
 **Distant Horizons** (`dh_fog_follows_ring` in the file; all jars except 1.21.1, on by default): Distant
 Horizons fades its far terrain into one flat fog colour. While a haze ring is drawn, Sky Fade hands
