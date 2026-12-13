@@ -25,5 +25,8 @@
   "sky-fade.value.voxy_pause_never": "Never paused",
   "sky-fade.tooltip.voxy_pause": "Voxy's distant terrain continues behind the edge of the normal terrain, so there is no sky there to fade into. Paused while Voxy draws: the fade follows Voxy's own rendering switch. Always or never: for a Voxy version Sky Fade cannot read that switch from.",
   "sky-fade.fade_width.help_improved_fog": "How far before the edge of your render distance the terrain starts fading into the sky (with the game's Improved Fog on; without it, into the fog colour). Game default: a tenth of the render distance (4 to 64 blocks). Otherwise half a chunk to 4 chunks. A wider fade hides the edge more softly.",
-  "sky-fade.tooltip.clouds_improved_fog": "With Improved Transparency on, the game already shows the clouds in the fade, and this changes nothing."
+  "sky-fade.tooltip.clouds_improved_fog": "With Improved Transparency on, the game already shows the clouds in the fade, and this changes nothing.",
+  "sky-fade.value.clouds_smooth": "Smooth",
+  "sky-fade.value.clouds_pattern": "Pattern",
+  "sky-fade.tooltip.clouds_modes": "Smooth: the clouds behind the fading terrain are mixed into the fade, as Minecraft 26.4 does. It draws the game's clouds a second time, and uses the pattern while another mod draws the clouds. Pattern: pixels of the terrain are left out so the clouds show between them."
 }

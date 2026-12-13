@@ -103,6 +103,19 @@ public class SkyFade implements ClientModInitializer {
         return skyExtras;
     }
 
+    private static Boolean cloudPicture;
+
+    /**
+     * True in the jars that draw the game's clouds into a picture of their own before the terrain, for the smooth
+     * way of showing clouds through the fade (the class CloudTexture: Minecraft 26.3).
+     */
+    public static boolean cloudPicture() {
+        if (cloudPicture == null) {
+            cloudPicture = SkyFade.class.getResource("/io/github/hiveko/skyfade/CloudTexture.class") != null;
+        }
+        return cloudPicture;
+    }
+
     private static Boolean vanillaFog;
 
     /**

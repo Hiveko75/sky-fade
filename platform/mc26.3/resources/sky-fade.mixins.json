@@ -6,6 +6,7 @@
   "plugin": "io.github.hiveko.skyfade.MixinPlugin",
   "client": [
     "AtmosphericFogMixin",
+    "CloudRendererMixin",
     "DefaultChunkRendererMixin",
     "FogRendererMixin",
     "LevelRendererMixin",

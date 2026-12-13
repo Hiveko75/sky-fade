@@ -22,7 +22,7 @@ public class SkyFadeScreen extends Screen {
     private final Screen parent;
     private final int before;
     private final boolean blendBefore;
-    private final boolean cloudBefore;
+    private final int cloudBefore;
     /** Fade width in half chunks (8 blocks each); 0 = game default. */
     private int steps;
 
@@ -31,7 +31,7 @@ public class SkyFadeScreen extends Screen {
         this.parent = parent;
         this.before = SkyFadeConfig.fadeWidth();
         this.blendBefore = SkyFadeConfig.thickFogBlendActive();
-        this.cloudBefore = SkyFadeConfig.cloudsThroughFade();
+        this.cloudBefore = SkyFadeConfig.cloudsMode();
         this.steps = Math.min(MAX_STEPS, (before + SkyFadeConfig.STEP_BLOCKS / 2) / SkyFadeConfig.STEP_BLOCKS);
     }
 
@@ -114,10 +114,22 @@ public class SkyFadeScreen extends Screen {
         int top = oy - (dhRow ? 24 : 0);
         if (sky) {
             top -= 24;
-            addRenderableWidget(Button.builder(cloudLabel(), b -> {
-                SkyFadeConfig.setCloudsThroughFade(!SkyFadeConfig.cloudsThroughFade());
+            Button clouds = addRenderableWidget(Button.builder(cloudLabel(), b -> {
+                if (CLOUD_PICTURE) {
+                    // smooth -> pattern -> off -> smooth
+                    SkyFadeConfig.setCloudsMode((SkyFadeConfig.cloudsMode() + 2) % 3);
+                } else {
+                    SkyFadeConfig.setCloudsThroughFade(!SkyFadeConfig.cloudsThroughFade());
+                }
                 b.setMessage(cloudLabel());
             }).bounds(x, top, w, 20).build());
+            if (CLOUD_PICTURE) {
+                clouds.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tr("tooltip.clouds_modes",
+                        "Smooth: the clouds behind the fading terrain are mixed into the fade, as Minecraft 26.4 does. "
+                                + "It draws the game's clouds a second time, and uses the pattern while another mod "
+                                + "draws the clouds. Pattern: pixels of the terrain are left out so the clouds show "
+                                + "between them.")));
+            }
         }
         if (VOXY) {
             top -= 24;
@@ -154,7 +166,7 @@ public class SkyFadeScreen extends Screen {
         int after = steps * SkyFadeConfig.STEP_BLOCKS;
         Minecraft mc = Minecraft.getInstance();
         ScreenSwitch.open(parent);
-        boolean reload = SkyFadeConfig.thickFogBlendActive() != blendBefore || SkyFadeConfig.cloudsThroughFade() != cloudBefore;
+        boolean reload = SkyFadeConfig.thickFogBlendActive() != blendBefore || SkyFadeConfig.cloudsMode() != cloudBefore;
         if (after != before) {
             SkyFadeConfig.setFadeWidth(after);
             // 26.4: the width goes into the fog data of each frame and counts at once
@@ -181,6 +193,9 @@ public class SkyFadeScreen extends Screen {
 
     /** Atmospherics draws its own haze ring and handles Voxy; those settings do nothing then. */
     private static final boolean ATMOSPHERICS = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("atmospherics");
+
+    /** Jars that can mix the clouds into the fade (26.3): the clouds row has three values there. */
+    private static final boolean CLOUD_PICTURE = io.github.hiveko.skyfade.SkyFade.cloudPicture();
 
     /** The Voxy pause row is only shown with Voxy installed. */
     private static final boolean VOXY = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("voxy");
@@ -212,7 +227,15 @@ public class SkyFadeScreen extends Screen {
 
     /** Clouds behind the fading terrain show through it; part of the terrain shader, so Done reloads the resources. */
     private static Component cloudLabel() {
-        return CommonComponents.optionStatus(tr("option.clouds_through_fade", "Clouds show through the fade"), SkyFadeConfig.cloudsThroughFade());
+        Component name = tr("option.clouds_through_fade", "Clouds show through the fade");
+        if (CLOUD_PICTURE) {
+            int mode = SkyFadeConfig.cloudsMode();
+            return CommonComponents.optionNameValue(name,
+                    mode == SkyFadeConfig.CLOUDS_SMOOTH ? tr("value.clouds_smooth", "Smooth")
+                            : mode == SkyFadeConfig.CLOUDS_PATTERN ? tr("value.clouds_pattern", "Pattern")
+                            : CommonComponents.OPTION_OFF);
+        }
+        return CommonComponents.optionStatus(name, SkyFadeConfig.cloudsThroughFade());
     }
 
     /** Shown only with Distant Horizons: biome fog on the real terrain and on its distant terrain. */

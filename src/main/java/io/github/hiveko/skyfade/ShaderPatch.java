@@ -30,6 +30,11 @@ import io.github.hiveko.skyfade.config.SkyFadeConfig;
  * <p>While the fade is paused, a 1x1 texture is bound instead of the sky; the shader sees that from the
  * texture size and uses Sodium's original line.
  *
+ * <p>Clouds behind the fading terrain show through it in one of two ways. The pattern ({@link #through}) leaves
+ * pixels out so the clouds drawn afterwards fill them in. The smooth way ({@link #withClouds}, Minecraft 26.3)
+ * reads a picture of the clouds drawn before the terrain ({@value #CLOUDS}, {@value #CLOUDS_DEPTH}) and makes the
+ * clouds part of what the terrain fades into; while that picture is missing it falls back to the pattern.
+ *
  * <p>The fade width setting ({@link SkyFadeConfig#fadeWidth()}, blocks) is written into the shader as a
  * number: the fade then starts that far before the end of the render distance fog instead of where the
  * game's render distance fog starts. With a single fog (1.21.1) it can only start earlier, never later,
@@ -38,6 +43,9 @@ import io.github.hiveko.skyfade.config.SkyFadeConfig;
 public final class ShaderPatch {
     /** Name of the sky texture in the shader. */
     public static final String SAMPLER = "sf_Sky";
+    /** Names of the cloud picture and its depth in the shader (the smooth way of showing clouds through the fade). */
+    public static final String CLOUDS = "sf_Clouds";
+    public static final String CLOUDS_DEPTH = "sf_CloudsDepth";
 
     private static final String ARG = "\\s*([\\w.]+)\\s*";
     private static final Pattern BLOCK_TEXTURE = Pattern.compile("uniform\\s+sampler2D\\s+u_BlockTex\\s*;[^\\n]*\\n");
@@ -67,6 +75,27 @@ public final class ShaderPatch {
             "// terrain later (clouds) shows through.",
             "float sf_pattern(vec2 p) {",
             "    return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));",
+            "}",
+            "");
+
+    /**
+     * For the smooth way ({@link SkyFadeConfig#cloudsSmoothActive()}): the game's clouds of this frame, drawn on
+     * their own before the terrain. The colour is stored times its alpha (what the game's blending leaves on an
+     * empty picture), so it is divided by the alpha again. A cloud counts where it lies behind this pixel's
+     * terrain; the game's depth grows towards the camera, and where there is no cloud the depth is 0 and the alpha 0.
+     * While there is no cloud picture a 1x1 texture is bound, and the pattern is used.
+     */
+    private static final String CLOUD_DECLARATION = String.join("\n",
+            "uniform sampler2D " + CLOUDS + "; // Sky Fade: the game's clouds of this frame (colour times alpha, alpha)",
+            "uniform sampler2D " + CLOUDS_DEPTH + "; // Sky Fade: their depth",
+            "// Sky Fade: the sky with the clouds that lie behind this pixel's terrain drawn over it",
+            "vec3 sf_withClouds(vec3 sky, ivec2 p, float depth) {",
+            "    ivec2 sf_max = textureSize(" + CLOUDS + ", 0) - 1;",
+            "    p = clamp(p, ivec2(0), sf_max);",
+            "    vec4 c = texelFetch(" + CLOUDS + ", p, 0);",
+            "    if (c.a <= 0.0) return sky;",
+            "    float behind = step(texelFetch(" + CLOUDS_DEPTH + ", p, 0).r, depth);",
+            "    return mix(sky, c.rgb / c.a, min(c.a, 1.0) * behind);",
             "}",
             "");
 
@@ -101,6 +130,8 @@ public final class ShaderPatch {
         StringBuilder out = new StringBuilder(source.length() + 1536);
         out.append(source, 0, texture.end());
         out.append(DECLARATION);
+        // only with two fogs: the jars that draw the cloud picture all have them
+        if (SkyFadeConfig.cloudsSmoothActive() && fade.contains("sf_withClouds(")) out.append(CLOUD_DECLARATION);
         out.append(source, texture.end(), fog.start());
         out.append(fade);
         out.append(source, fog.end(), source.length());
@@ -124,6 +155,7 @@ public final class ShaderPatch {
                 in + "        float sf_mix = sf_edge * " + fogColor + ".a;",
                 through(in),
                 in + "        vec3 sf_sky = sf_skyAt(ivec2(gl_FragCoord.xy));",
+                withClouds(in),
                 "#ifdef OIT_ACCUMULATE",
                 in + "        sf_sky *= " + color + ".a;",
                 "#endif",
@@ -172,12 +204,36 @@ public final class ShaderPatch {
      */
     private static String through(String in) {
         if (!SkyFadeConfig.cloudsThroughFadeActive()) return in + "        // Sky Fade: clouds show through the fade: off";
+        if (SkyFadeConfig.cloudsSmoothActive()) {
+            return String.join("\n",
+                    "#if !defined(OIT) && !defined(OIT_ACCUMULATE)",
+                    in + "        // Sky Fade: no cloud picture this frame (a 1x1 texture is bound): clouds show through the far",
+                    in + "        // half of the fade by the pattern",
+                    in + "        if (textureSize(" + CLOUDS + ", 0).x <= 1) {",
+                    in + "            if (2.0 * sf_mix - 1.0 > sf_pattern(gl_FragCoord.xy)) discard;",
+                    in + "            sf_mix = min(sf_mix, 0.5);",
+                    in + "        }",
+                    "#endif");
+        }
         return String.join("\n",
                 "#if !defined(OIT) && !defined(OIT_ACCUMULATE)",
                 in + "        // Sky Fade: clouds show through the far half of the fade",
                 in + "        if (2.0 * sf_mix - 1.0 > sf_pattern(gl_FragCoord.xy)) discard;",
                 in + "        sf_mix = min(sf_mix, 0.5);",
                 "#endif");
+    }
+
+    /**
+     * The smooth way of showing clouds through the fade ({@link SkyFadeConfig#cloudsSmoothActive()}, Minecraft 26.3):
+     * what the terrain fades into is the sky with the clouds behind this pixel drawn over it, as Minecraft 26.4's
+     * Improved Fog does. No pixel is left out, so there is no pattern on the fading terrain. Also in the Improved
+     * Transparency passes: there it only changes a colour.
+     */
+    private static String withClouds(String in) {
+        if (!SkyFadeConfig.cloudsSmoothActive()) return in + "        // Sky Fade: clouds mixed into the fade: off";
+        return String.join("\n",
+                in + "        // Sky Fade: the clouds behind this pixel are part of what it fades into",
+                in + "        if (textureSize(" + CLOUDS + ", 0).x > 1) sf_sky = sf_withClouds(sf_sky, ivec2(gl_FragCoord.xy), gl_FragCoord.z);");
     }
 
     /**

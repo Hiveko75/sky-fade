@@ -141,6 +141,16 @@ speed. It is part of the terrain shader, so Done
 reloads the resources once when it changed. On Minecraft 1.21.1 it only works on the fog at the edge of the
 render distance; water, lava, blindness and thick biome fog get no gaps.
 
+On Minecraft 26.3 the setting has three values: **Smooth** (default), **Pattern** (the way described above) and
+**Off** (`clouds_through_fade=smooth`, `pattern` or `off`). Smooth does what Minecraft 26.4's Improved Fog does: the
+clouds behind the fading terrain become part of what the terrain fades into. No pixel is left out, so there is no
+grain, and it also works on water, glass and ice with Improved Transparency on. For that Sky Fade lets the game draw
+its clouds a second time, before the terrain, into a picture of their own; it is the game's cloud renderer with its
+pipeline and shader, so resource packs and mods that change the game's clouds apply to it. While another mod draws
+the clouds in its own way, or the clouds are off, there is no such picture and Sky Fade uses the pattern by itself.
+The cost is that the game's clouds are drawn twice per frame. In the other jars a stored `smooth` works as the
+pattern.
+
 **Sodium fog occlusion** (same screen, or `sodium_fog_occlusion_off`; all jars, on by default): keeps
 Sodium's "Use Fog Occlusion" switched off while the game runs. With that Sodium option on, chunks
 behind the end of the fog are not drawn, which shows as missing terrain when a biome's fog is close.

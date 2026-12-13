@@ -57,7 +57,12 @@ public final class SkyFadeConfig {
     private static boolean dhFogFollowsRing = true;
     private static boolean dhBiomeFog = false;
     private static float dhBiomeFogMax = 1f;
-    private static boolean cloudsThroughFade = true;
+    /** {@link #CLOUDS_OFF}, {@link #CLOUDS_PATTERN} or {@link #CLOUDS_SMOOTH}. */
+    private static int cloudsMode = 2;
+    public static final int CLOUDS_OFF = 0;
+    public static final int CLOUDS_PATTERN = 1;
+    public static final int CLOUDS_SMOOTH = 2;
+    private static final String[] CLOUDS_NAMES = {"off", "pattern", "smooth"};
 
     private SkyFadeConfig() {}
 
@@ -182,22 +187,42 @@ public final class SkyFadeConfig {
 
     /**
      * Clouds behind the fading terrain show through it (jars with the horizon cover: 26.3, 26.2, 26.1.2, 1.21.11 and 1.21.1;
-     * part of the terrain shader, so a change needs a resource reload).
+     * part of the terrain shader, so a change needs a resource reload). True for both ways of doing it.
      */
     public static boolean cloudsThroughFade() {
-        if (fadeWidth < 0) load();
-        return cloudsThroughFade;
+        return cloudsMode() != CLOUDS_OFF;
     }
 
-    public static void setCloudsThroughFade(boolean on) {
+    /**
+     * How the clouds show through the fade: not at all ({@link #CLOUDS_OFF}), through pixels left out in a pattern
+     * ({@link #CLOUDS_PATTERN}), or mixed into the fade from a picture of the clouds ({@link #CLOUDS_SMOOTH}). Smooth
+     * is only in jars that draw that picture ({@link io.github.hiveko.skyfade.SkyFade#cloudPicture()}); in the others it
+     * is stored as it is and works as the pattern.
+     */
+    public static int cloudsMode() {
         if (fadeWidth < 0) load();
-        cloudsThroughFade = on;
+        return cloudsMode;
+    }
+
+    public static void setCloudsMode(int mode) {
+        if (fadeWidth < 0) load();
+        cloudsMode = Math.max(CLOUDS_OFF, Math.min(CLOUDS_SMOOTH, mode));
         save();
+    }
+
+    /** On: the best way this jar has (smooth where it can draw the cloud picture, else the pattern). */
+    public static void setCloudsThroughFade(boolean on) {
+        setCloudsMode(!on ? CLOUDS_OFF : io.github.hiveko.skyfade.SkyFade.cloudPicture() ? CLOUDS_SMOOTH : CLOUDS_PATTERN);
     }
 
     /** True when that is built into the terrain shader: switched on, in a jar that has the setting's button. */
     public static boolean cloudsThroughFadeActive() {
         return io.github.hiveko.skyfade.SkyFade.skyExtras() && cloudsThroughFade();
+    }
+
+    /** True when the smooth way is built into the terrain shader: chosen, in a jar that draws the cloud picture. */
+    public static boolean cloudsSmoothActive() {
+        return cloudsThroughFadeActive() && cloudsMode() == CLOUDS_SMOOTH && io.github.hiveko.skyfade.SkyFade.cloudPicture();
     }
 
     private static Path file() {
@@ -221,7 +246,10 @@ public final class SkyFadeConfig {
             sodiumFogOcclusionOff = !"false".equalsIgnoreCase(props.getProperty("sodium_fog_occlusion_off", "true").trim());
             dhFogFollowsRing = !"false".equalsIgnoreCase(props.getProperty("dh_fog_follows_ring", "true").trim());
             dhBiomeFog = "true".equalsIgnoreCase(props.getProperty("dh_biome_fog", "false").trim());
-            cloudsThroughFade = !"false".equalsIgnoreCase(props.getProperty("clouds_through_fade", "true").trim());
+            // "true" (files of Sky Fade up to the first 1.1.0 build) counts as smooth
+            String clouds = props.getProperty("clouds_through_fade", "smooth").trim();
+            cloudsMode = "false".equalsIgnoreCase(clouds) || "off".equalsIgnoreCase(clouds) ? CLOUDS_OFF
+                    : "pattern".equalsIgnoreCase(clouds) ? CLOUDS_PATTERN : CLOUDS_SMOOTH;
             try {
                 dhBiomeFogMax = Math.max(0f, Math.min(1f, Float.parseFloat(props.getProperty("dh_biome_fog_max", "1").trim())));
             } catch (NumberFormatException e) {
@@ -246,11 +274,11 @@ public final class SkyFadeConfig {
         props.setProperty("dh_fog_follows_ring", Boolean.toString(dhFogFollowsRing));
         props.setProperty("dh_biome_fog", Boolean.toString(dhBiomeFog));
         props.setProperty("dh_biome_fog_max", Float.toString(dhBiomeFogMax));
-        props.setProperty("clouds_through_fade", Boolean.toString(cloudsThroughFade));
+        props.setProperty("clouds_through_fade", CLOUDS_NAMES[cloudsMode]);
         try {
             Files.createDirectories(file.getParent());
             try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
-                props.store(writer, "Sky Fade. fade_width: blocks before the edge of the render distance where the fade into the sky starts (0 = the game's own: a tenth of the render distance, 4 to 64 blocks; at most 64). horizon_cover: hide sun, moon and stars below the horizon. haze_ring: the haze band from resource packs (assets/sky-fade/haze.json). thick_fog_blend: the last tenth of thick normal fog fades into the sky (needs horizon_cover). voxy_keep_distant_terrain: Voxy draws its distant terrain also when the fog ends inside the render distance (Overworld, camera not in a fluid). voxy_pause: the terrain fade pauses while Voxy is drawing (auto), whenever Voxy is installed (always) or never (never). sodium_fog_occlusion_off: keep Sodium's Use Fog Occlusion switched off. dh_fog_follows_ring: Distant Horizons' fog colour follows the haze ring. dh_biome_fog: biome fog on the real terrain and on Distant Horizons' terrain (dh_biome_fog_max: its strongest there, 0 to 1). clouds_through_fade: clouds behind the fading terrain show through it (reload resources after a change)");
+                props.store(writer, "Sky Fade. fade_width: blocks before the edge of the render distance where the fade into the sky starts (0 = the game's own: a tenth of the render distance, 4 to 64 blocks; at most 64). horizon_cover: hide sun, moon and stars below the horizon. haze_ring: the haze band from resource packs (assets/sky-fade/haze.json). thick_fog_blend: the last tenth of thick normal fog fades into the sky (needs horizon_cover). voxy_keep_distant_terrain: Voxy draws its distant terrain also when the fog ends inside the render distance (Overworld, camera not in a fluid). voxy_pause: the terrain fade pauses while Voxy is drawing (auto), whenever Voxy is installed (always) or never (never). sodium_fog_occlusion_off: keep Sodium's Use Fog Occlusion switched off. dh_fog_follows_ring: Distant Horizons' fog colour follows the haze ring. dh_biome_fog: biome fog on the real terrain and on Distant Horizons' terrain (dh_biome_fog_max: its strongest there, 0 to 1). clouds_through_fade: clouds behind the fading terrain show through it: smooth (mixed into the fade; Minecraft 26.3, elsewhere the same as pattern), pattern (through pixels left out) or off (reload resources after a change)");
             }
         } catch (IOException e) {
             SkyFade.LOGGER.warn("Could not save {} ({})", file, e.toString());

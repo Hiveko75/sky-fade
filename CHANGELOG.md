@@ -2,6 +2,22 @@
 
 ## 1.1.0
 
+- **Clouds show through the fade, smooth (Minecraft 26.3):** the setting now has three values there, Smooth, Pattern
+  and Off (`clouds_through_fade=smooth|pattern|off`; an old `true` counts as smooth, `false` as off). Smooth does what
+  Minecraft 26.4's Improved Fog does: the clouds that lie behind the fading terrain become part of what the terrain
+  fades into, so no pixel is left out and there is no grain in the far half of the fade. For that the game's clouds
+  are drawn a second time, before the terrain, into a picture of their own (colour and depth) with the game's own
+  cloud renderer, pipeline and shader, so resource packs and mods that change the game's clouds count there too. It
+  also works on water, glass and ice with Improved Transparency on, where the pattern cannot be used.
+  - It falls back to the pattern by itself while there is no cloud picture: when another mod draws the clouds in its
+    own way (the game's own cloud draw call is watched; without one in the last second nothing is drawn), when the
+    clouds are off, or if drawing the picture fails once (logged).
+  - The two new hooks into the game (the end of `LevelRenderer.prepareTranslucents` and the draw call in
+    `CloudRenderer`) are optional: if another mod replaces those methods, the smooth way stays off and the rest of
+    Sky Fade works as before.
+  - Cost: the game's clouds are drawn twice per frame.
+  - The other jars keep the pattern (26.2, 26.1.2, 1.21.11, 1.21.1) or the game's own blending (26.4); a stored
+    `smooth` works as the pattern there.
 - **Haze ring higher at sunrise and sunset:** the `"violet"` entry of `haze.json` takes an optional `"top"`
   (degrees). In the violet windows the ring's top rises to that height, by the same share as the ring turns violet,
   and sinks back afterwards; rain holds it back like the colour. A ring that is already higher keeps its height.
