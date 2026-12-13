@@ -66,6 +66,10 @@ public abstract class LevelRendererMixin {
         if (!CloudTexture.wanted()) return;
         CloudStatus status = this.optionsRenderState.cloudStatus;
         if (status == CloudStatus.OFF || ARGB.alpha(this.levelRenderState.cloudColor) <= 0) return;
-        CloudTexture.draw(this.cloudRenderer, status, this.targets.main.get());
+        try {
+            CloudTexture.draw(this.cloudRenderer, status, this.targets.main.get());
+        } catch (RuntimeException e) {
+            CloudTexture.fail(e);
+        }
     }
 }

@@ -83,8 +83,15 @@ public final class CloudTexture {
             }
             drawn = true;
         } catch (RuntimeException e) {
+            fail(e);
+        }
+    }
+
+    /** Switches the cloud picture off for this session after an error (logged once); the shader then uses the pattern. */
+    public static void fail(RuntimeException e) {
+        drawn = false;
+        if (!failed) {
             failed = true;
-            drawn = false;
             SkyFade.LOGGER.error("Could not draw the clouds for Sky Fade's smooth cloud fade; the pattern is used instead", e);
         }
     }
