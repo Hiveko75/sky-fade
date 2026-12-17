@@ -1,12 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - **Languages:** the texts are now in Czech, German, Spanish, French, Italian, Japanese, Korean, Dutch, Polish,
   Brazilian Portuguese, Russian, Turkish, Ukrainian and Simplified and Traditional Chinese too, using the game's own
-  words for its settings (Render Distance, Improved Fog, Improved Transparency, Done).
-
-## 1.1.0
+  words for its settings (Render Distance, Improved Fog, Improved Transparency, Done). (Added on 18 Dec; the 1.1.0 files were replaced.)
 
 - **Clouds show through the fade, smooth (Minecraft 26.3):** the setting now has three values there, Smooth, Pattern
   and Off (`clouds_through_fade=smooth|pattern|off`; an old `true` counts as smooth, `false` as off). Smooth does what
